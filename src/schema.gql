@@ -61,6 +61,18 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+enum DevicePlatform {
+  ANDROID
+  IOS
+  WEB
+}
+
+enum DeviceStatus {
+  ACTIVE
+  INACTIVE
+  REVOKED
+}
+
 input GrantConsentInput {
   consentType: ConsentType!
   policyVersion: String!
@@ -104,12 +116,15 @@ type Mutation {
   """Soft-delete a measurement owned by the authenticated user"""
   deleteUserMeasurement(id: ID!): Boolean!
   grantConsent(input: GrantConsentInput!): UserConsent!
+  registerDevice(input: RegisterDeviceInput!): UserDevice!
 
   """Send an OTP to an existing user phone number for login"""
   requestLoginOtp(input: RequestLoginOtpInput!): RequestOtpResponse!
 
   """Send an OTP to the user phone number for registration"""
   requestRegistrationOtp(input: RequestRegistrationOtpInput!): RequestOtpResponse!
+  revokeDevice(id: ID!): UserDevice!
+  updateDeviceFcmToken(input: UpdateDeviceFcmTokenInput!): UserDevice!
 
   """Update an existing measurement type (Admin only)"""
   updateMeasurementType(id: Int!, input: UpdateMeasurementTypeInput!): MeasurementType!
@@ -147,6 +162,12 @@ type PaginatedUserConsents {
   total: Int!
 }
 
+type PaginatedUserDevices {
+  hasMore: Boolean!
+  items: [UserDevice!]!
+  total: Int!
+}
+
 type PaginatedUserMeasurements {
   hasMore: Boolean!
   items: [UserMeasurement!]!
@@ -178,6 +199,14 @@ type Query {
     """Number of items to skip"""
     offset: Int! = 0
   ): PaginatedUserConsents!
+  myDevice(id: ID!): UserDevice!
+  myDevices(
+    """Maximum items to return"""
+    limit: Int! = 20
+
+    """Number of items to skip"""
+    offset: Int! = 0
+  ): PaginatedUserDevices!
 
   """Get the currently authenticated user profile"""
   myProfile: UserProfile
@@ -201,6 +230,16 @@ type Query {
     """Number of items to skip"""
     offset: Int! = 0
   ): PaginatedUserMeasurements!
+}
+
+input RegisterDeviceInput {
+  appVersion: String
+  deviceId: String!
+  deviceModel: String
+  deviceName: String
+  fcmToken: String
+  osVersion: String
+  platform: DevicePlatform!
 }
 
 """Input for requesting a login OTP"""
@@ -229,6 +268,11 @@ input RequestRegistrationOtpInput {
 
   """Local phone number without country code (digits only)"""
   phoneNumber: String!
+}
+
+input UpdateDeviceFcmTokenInput {
+  fcmToken: String!
+  id: ID!
 }
 
 """Input for updating a measurement type"""
@@ -290,6 +334,23 @@ type UserConsent {
   policyVersion: String!
   userId: ID!
   withdrawnAt: DateTime
+}
+
+type UserDevice {
+  appVersion: String
+  createdAt: DateTime!
+  deviceId: String!
+  deviceModel: String
+  deviceName: String
+  fcmTokenUpdatedAt: DateTime
+  id: ID!
+  lastSeenAt: DateTime
+  osVersion: String
+  platform: DevicePlatform!
+  revokedAt: DateTime
+  status: DeviceStatus!
+  updatedAt: DateTime!
+  userId: ID!
 }
 
 """User gender"""
