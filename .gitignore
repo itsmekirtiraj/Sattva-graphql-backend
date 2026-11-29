@@ -9,10 +9,10 @@ build/
 # Test coverage
 coverage/
 
-# Environment variables
-.env
-.env.*
-!.env.example
+# # Environment variables
+# .env
+# .env.*
+# !.env.example
 
 # Logs
 logs/
