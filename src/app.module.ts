@@ -20,6 +20,7 @@ import { AuthModule } from "./modules/auth/auth.module";
 import { MeasurementsModule } from "./modules/measurements/measurements.module";
 import { UsersModule } from "./modules/users/users.module";
 import { ConsentsModule } from './modules/consents/consents.module';
+import { DevicesModule } from './modules/devices/devices.module';
 
 @Module({
   imports: [
@@ -112,6 +113,7 @@ import { ConsentsModule } from './modules/consents/consents.module';
     AuthModule,
     MeasurementsModule,
     ConsentsModule,
+    DevicesModule,
   ],
   controllers: [HealthController],
   providers: [
