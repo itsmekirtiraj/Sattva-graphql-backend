@@ -21,6 +21,7 @@ import { MeasurementsModule } from "./modules/measurements/measurements.module";
 import { UsersModule } from "./modules/users/users.module";
 import { ConsentsModule } from './modules/consents/consents.module';
 import { DevicesModule } from './modules/devices/devices.module';
+import { HealthConditionsModule } from './modules/health-conditions/health-conditions.module';
 
 @Module({
   imports: [
@@ -114,6 +115,7 @@ import { DevicesModule } from './modules/devices/devices.module';
     MeasurementsModule,
     ConsentsModule,
     DevicesModule,
+    HealthConditionsModule,
   ],
   controllers: [HealthController],
   providers: [
