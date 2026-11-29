@@ -19,6 +19,7 @@ import { HealthController } from "./health/health.controller";
 import { AuthModule } from "./modules/auth/auth.module";
 import { MeasurementsModule } from "./modules/measurements/measurements.module";
 import { UsersModule } from "./modules/users/users.module";
+import { ConsentsModule } from './modules/consents/consents.module';
 
 @Module({
   imports: [
@@ -38,12 +39,12 @@ import { UsersModule } from "./modules/users/users.module";
           ...(db.url
             ? { url: db.url }
             : {
-                host: db.host,
-                port: db.port,
-                username: db.username,
-                password: db.password,
-                database: db.name,
-              }),
+              host: db.host,
+              port: db.port,
+              username: db.username,
+              password: db.password,
+              database: db.name,
+            }),
           ssl: db.ssl ? { rejectUnauthorized: false } : false,
           autoLoadEntities: true,
           synchronize: db.synchronize,
@@ -110,6 +111,7 @@ import { UsersModule } from "./modules/users/users.module";
     UsersModule,
     AuthModule,
     MeasurementsModule,
+    ConsentsModule,
   ],
   controllers: [HealthController],
   providers: [
@@ -127,4 +129,4 @@ import { UsersModule } from "./modules/users/users.module";
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }

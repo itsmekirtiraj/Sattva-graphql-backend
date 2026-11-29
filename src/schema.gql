@@ -20,6 +20,14 @@ type AuthPayload {
   user: User!
 }
 
+enum ConsentType {
+  AI_PROCESSING
+  HEALTH_DATA_PROCESSING
+  MARKETING
+  PRIVACY_POLICY
+  TERMS_CONDITIONS
+}
+
 """Input for creating a measurement type"""
 input CreateMeasurementTypeInput {
   category: String!
@@ -52,6 +60,11 @@ input CreateUserMeasurementInput {
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
+
+input GrantConsentInput {
+  consentType: ConsentType!
+  policyVersion: String!
+}
 
 """Origin of a recorded user measurement"""
 enum MeasurementSource {
@@ -90,6 +103,7 @@ type Mutation {
 
   """Soft-delete a measurement owned by the authenticated user"""
   deleteUserMeasurement(id: ID!): Boolean!
+  grantConsent(input: GrantConsentInput!): UserConsent!
 
   """Send an OTP to an existing user phone number for login"""
   requestLoginOtp(input: RequestLoginOtpInput!): RequestOtpResponse!
@@ -111,6 +125,7 @@ type Mutation {
 
   """Verify registration OTP, create user account, and issue bearer tokens"""
   verifyRegistrationOtp(input: VerifyRegistrationOtpInput!): AuthPayload!
+  withdrawConsent(id: ID!): UserConsent!
 }
 
 """Purpose of the OTP verification request"""
@@ -123,6 +138,12 @@ enum OtpPurpose {
 type PaginatedMeasurementTypes {
   hasMore: Boolean!
   items: [MeasurementType!]!
+  total: Int!
+}
+
+type PaginatedUserConsents {
+  hasMore: Boolean!
+  items: [UserConsent!]!
   total: Int!
 }
 
@@ -150,9 +171,24 @@ type Query {
     """Number of items to skip"""
     offset: Int! = 0
   ): PaginatedMeasurementTypes!
+  myConsents(
+    """Maximum items to return"""
+    limit: Int! = 20
+
+    """Number of items to skip"""
+    offset: Int! = 0
+  ): PaginatedUserConsents!
 
   """Get the currently authenticated user profile"""
   myProfile: UserProfile
+  userConsents(
+    """Maximum items to return"""
+    limit: Int! = 20
+
+    """Number of items to skip"""
+    offset: Int! = 0
+    userId: ID!
+  ): PaginatedUserConsents!
 
   """Get a single measurement owned by the authenticated user"""
   userMeasurement(id: ID!): UserMeasurement!
@@ -243,6 +279,17 @@ type User {
   profile: UserProfile
   status: AccountStatus!
   updatedAt: DateTime!
+}
+
+type UserConsent {
+  consentType: ConsentType!
+  createdAt: DateTime!
+  granted: Boolean!
+  grantedAt: DateTime
+  id: ID!
+  policyVersion: String!
+  userId: ID!
+  withdrawnAt: DateTime
 }
 
 """User gender"""
