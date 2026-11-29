@@ -10,6 +10,12 @@ enum AccountStatus {
   SUSPENDED
 }
 
+input AddUserHealthConditionInput {
+  diagnosedAt: String
+  healthConditionId: ID!
+  notes: String
+}
+
 """Authentication payload with bearer access & refresh tokens"""
 type AuthPayload {
   accessToken: String!
@@ -26,6 +32,13 @@ enum ConsentType {
   MARKETING
   PRIVACY_POLICY
   TERMS_CONDITIONS
+}
+
+input CreateHealthConditionInput {
+  category: String
+  code: String!
+  description: String
+  name: String!
 }
 
 """Input for creating a measurement type"""
@@ -78,6 +91,17 @@ input GrantConsentInput {
   policyVersion: String!
 }
 
+type HealthCondition {
+  category: String
+  code: String!
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  isActive: Boolean!
+  name: String!
+  updatedAt: DateTime!
+}
+
 """Origin of a recorded user measurement"""
 enum MeasurementSource {
   AI_ESTIMATE
@@ -101,14 +125,18 @@ type MeasurementType {
 }
 
 type Mutation {
+  addUserHealthCondition(input: AddUserHealthConditionInput!): UserHealthCondition!
+
   """Mark onboarding as completed for the current user"""
   completeOnboarding: UserProfile!
+  createHealthCondition(input: CreateHealthConditionInput!): HealthCondition!
 
   """Create a new measurement type (Admin only)"""
   createMeasurementType(input: CreateMeasurementTypeInput!): MeasurementType!
 
   """Record a new measurement for the authenticated user"""
   createUserMeasurement(input: CreateUserMeasurementInput!): UserMeasurement!
+  deleteHealthCondition(id: ID!): HealthCondition!
 
   """Deactivate a measurement type (Admin only)"""
   deleteMeasurementType(id: Int!): Boolean!
@@ -117,6 +145,7 @@ type Mutation {
   deleteUserMeasurement(id: ID!): Boolean!
   grantConsent(input: GrantConsentInput!): UserConsent!
   registerDevice(input: RegisterDeviceInput!): UserDevice!
+  removeUserHealthCondition(id: ID!): UserHealthCondition!
 
   """Send an OTP to an existing user phone number for login"""
   requestLoginOtp(input: RequestLoginOtpInput!): RequestOtpResponse!
@@ -125,9 +154,11 @@ type Mutation {
   requestRegistrationOtp(input: RequestRegistrationOtpInput!): RequestOtpResponse!
   revokeDevice(id: ID!): UserDevice!
   updateDeviceFcmToken(input: UpdateDeviceFcmTokenInput!): UserDevice!
+  updateHealthCondition(input: UpdateHealthConditionInput!): HealthCondition!
 
   """Update an existing measurement type (Admin only)"""
   updateMeasurementType(id: Int!, input: UpdateMeasurementTypeInput!): MeasurementType!
+  updateUserHealthCondition(input: UpdateUserHealthConditionInput!): UserHealthCondition!
 
   """Update notes on a measurement owned by the authenticated user"""
   updateUserMeasurement(id: ID!, input: UpdateUserMeasurementInput!): UserMeasurement!
@@ -150,6 +181,12 @@ enum OtpPurpose {
   REGISTRATION
 }
 
+type PaginatedHealthConditions {
+  hasMore: Boolean!
+  items: [HealthCondition!]!
+  total: Int!
+}
+
 type PaginatedMeasurementTypes {
   hasMore: Boolean!
   items: [MeasurementType!]!
@@ -168,6 +205,12 @@ type PaginatedUserDevices {
   total: Int!
 }
 
+type PaginatedUserHealthConditions {
+  hasMore: Boolean!
+  items: [UserHealthCondition!]!
+  total: Int!
+}
+
 type PaginatedUserMeasurements {
   hasMore: Boolean!
   items: [UserMeasurement!]!
@@ -175,6 +218,15 @@ type PaginatedUserMeasurements {
 }
 
 type Query {
+  healthCondition(id: ID!): HealthCondition!
+  healthConditions(
+    """Maximum items to return"""
+    limit: Int! = 20
+
+    """Number of items to skip"""
+    offset: Int! = 0
+  ): PaginatedHealthConditions!
+
   """Get the currently authenticated user"""
   me: User!
 
@@ -207,6 +259,14 @@ type Query {
     """Number of items to skip"""
     offset: Int! = 0
   ): PaginatedUserDevices!
+  myHealthCondition(id: ID!): UserHealthCondition!
+  myHealthConditions(
+    """Maximum items to return"""
+    limit: Int! = 20
+
+    """Number of items to skip"""
+    offset: Int! = 0
+  ): PaginatedUserHealthConditions!
 
   """Get the currently authenticated user profile"""
   myProfile: UserProfile
@@ -275,6 +335,15 @@ input UpdateDeviceFcmTokenInput {
   id: ID!
 }
 
+input UpdateHealthConditionInput {
+  category: String
+  code: String
+  description: String
+  id: ID!
+  isActive: Boolean
+  name: String
+}
+
 """Input for updating a measurement type"""
 input UpdateMeasurementTypeInput {
   category: String
@@ -283,6 +352,12 @@ input UpdateMeasurementTypeInput {
   description: String
   isActive: Boolean
   name: String
+}
+
+input UpdateUserHealthConditionInput {
+  diagnosedAt: String
+  id: ID!
+  notes: String
 }
 
 """Input for updating notes on an existing user measurement"""
@@ -357,6 +432,20 @@ type UserDevice {
 enum UserGender {
   FEMALE
   MALE
+}
+
+type UserHealthCondition {
+  conditionStatus: String!
+  createdAt: DateTime!
+  diagnosedAt: String
+  diagnosisStatus: String!
+  healthConditionId: ID!
+  id: ID!
+  notes: String
+  recordedByUserId: ID!
+  reportedAt: DateTime!
+  updatedAt: DateTime!
+  userId: ID!
 }
 
 """Historical user health or body measurement reading"""
