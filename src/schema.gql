@@ -86,6 +86,17 @@ enum DeviceStatus {
   REVOKED
 }
 
+enum DietType {
+  EGGETARIAN
+  FLEXITARIAN
+  JAIN
+  NON_VEGETARIAN
+  OTHER
+  PESCATARIAN
+  VEGAN
+  VEGETARIAN
+}
+
 input GrantConsentInput {
   consentType: ConsentType!
   policyVersion: String!
@@ -136,6 +147,7 @@ type Mutation {
 
   """Record a new measurement for the authenticated user"""
   createUserMeasurement(input: CreateUserMeasurementInput!): UserMeasurement!
+  deactivateDietPreference(id: ID!): UserDietPreference!
   deleteHealthCondition(id: ID!): HealthCondition!
 
   """Deactivate a measurement type (Admin only)"""
@@ -153,6 +165,7 @@ type Mutation {
   """Send an OTP to the user phone number for registration"""
   requestRegistrationOtp(input: RequestRegistrationOtpInput!): RequestOtpResponse!
   revokeDevice(id: ID!): UserDevice!
+  setDietPreference(input: SetDietPreferenceInput!): UserDietPreference!
   updateDeviceFcmToken(input: UpdateDeviceFcmTokenInput!): UserDevice!
   updateHealthCondition(input: UpdateHealthConditionInput!): HealthCondition!
 
@@ -202,6 +215,12 @@ type PaginatedUserConsents {
 type PaginatedUserDevices {
   hasMore: Boolean!
   items: [UserDevice!]!
+  total: Int!
+}
+
+type PaginatedUserDietPreferences {
+  hasMore: Boolean!
+  items: [UserDietPreference!]!
   total: Int!
 }
 
@@ -259,6 +278,13 @@ type Query {
     """Number of items to skip"""
     offset: Int! = 0
   ): PaginatedUserDevices!
+  myDietPreferences(
+    """Maximum items to return"""
+    limit: Int! = 20
+
+    """Number of items to skip"""
+    offset: Int! = 0
+  ): PaginatedUserDietPreferences!
   myHealthCondition(id: ID!): UserHealthCondition!
   myHealthConditions(
     """Maximum items to return"""
@@ -328,6 +354,13 @@ input RequestRegistrationOtpInput {
 
   """Local phone number without country code (digits only)"""
   phoneNumber: String!
+}
+
+input SetDietPreferenceInput {
+  dietType: DietType!
+  id: ID
+  notes: String
+  otherDescription: String
 }
 
 input UpdateDeviceFcmTokenInput {
@@ -424,6 +457,17 @@ type UserDevice {
   platform: DevicePlatform!
   revokedAt: DateTime
   status: DeviceStatus!
+  updatedAt: DateTime!
+  userId: ID!
+}
+
+type UserDietPreference {
+  createdAt: DateTime!
+  dietType: DietType!
+  id: ID!
+  isActive: Boolean!
+  notes: String
+  otherDescription: String
   updatedAt: DateTime!
   userId: ID!
 }
