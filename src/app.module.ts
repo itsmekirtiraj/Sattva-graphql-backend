@@ -22,6 +22,7 @@ import { UsersModule } from "./modules/users/users.module";
 import { ConsentsModule } from './modules/consents/consents.module';
 import { DevicesModule } from './modules/devices/devices.module';
 import { HealthConditionsModule } from './modules/health-conditions/health-conditions.module';
+import { DietPreferencesModule } from './modules/diet-preferences/diet-preferences.module';
 
 @Module({
   imports: [
@@ -116,6 +117,7 @@ import { HealthConditionsModule } from './modules/health-conditions/health-condi
     ConsentsModule,
     DevicesModule,
     HealthConditionsModule,
+    DietPreferencesModule,
   ],
   controllers: [HealthController],
   providers: [
