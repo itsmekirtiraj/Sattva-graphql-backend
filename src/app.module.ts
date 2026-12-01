@@ -28,6 +28,7 @@ import { FoodsModule } from './modules/foods/foods.module';
 import { FoodLikesDislikesModule } from './modules/food-likes-dislikes/food-likes-dislikes.module';
 import { AssessmentQuestionsModule } from './modules/assessment-questions/assessment-questions.module';
 import { AssessmentTemplatesModule } from './modules/assessment-templates/assessment-templates.module';
+import { UserAssessmentsModule } from './modules/user-assessments/user-assessments.module';
 
 @Module({
   imports: [
@@ -128,6 +129,7 @@ import { AssessmentTemplatesModule } from './modules/assessment-templates/assess
     FoodLikesDislikesModule,
     AssessmentQuestionsModule,
     AssessmentTemplatesModule,
+    UserAssessmentsModule,
   ],
   controllers: [HealthController],
   providers: [
