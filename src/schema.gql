@@ -41,6 +41,19 @@ enum ConsentType {
   TERMS_CONDITIONS
 }
 
+input CreateFoodInput {
+  caloriesKcal: Float
+  carbohydratesG: Float
+  category: String
+  description: String
+  fatG: Float
+  fiberG: Float
+  foodCode: String!
+  name: String!
+  nutritionBasisG: Float
+  proteinG: Float
+}
+
 input CreateHealthConditionInput {
   category: String
   code: String!
@@ -104,6 +117,23 @@ enum DietType {
   VEGETARIAN
 }
 
+type Food {
+  caloriesKcal: Float
+  carbohydratesG: Float
+  category: String
+  createdAt: DateTime!
+  description: String
+  fatG: Float
+  fiberG: Float
+  foodCode: String!
+  id: ID!
+  isActive: Boolean!
+  name: String!
+  nutritionBasisG: Float!
+  proteinG: Float
+  updatedAt: DateTime!
+}
+
 enum FoodPreferenceCategory {
   ALLERGY
   CULTURAL_RESTRICTION
@@ -155,6 +185,7 @@ type Mutation {
 
   """Mark onboarding as completed for the current user"""
   completeOnboarding: UserProfile!
+  createFood(input: CreateFoodInput!): Food!
   createHealthCondition(input: CreateHealthConditionInput!): HealthCondition!
 
   """Create a new measurement type (Admin only)"""
@@ -163,6 +194,7 @@ type Mutation {
   """Record a new measurement for the authenticated user"""
   createUserMeasurement(input: CreateUserMeasurementInput!): UserMeasurement!
   deactivateDietPreference(id: ID!): UserDietPreference!
+  deleteFood(id: ID!): Food!
   deleteHealthCondition(id: ID!): HealthCondition!
 
   """Deactivate a measurement type (Admin only)"""
@@ -183,6 +215,7 @@ type Mutation {
   revokeDevice(id: ID!): UserDevice!
   setDietPreference(input: SetDietPreferenceInput!): UserDietPreference!
   updateDeviceFcmToken(input: UpdateDeviceFcmTokenInput!): UserDevice!
+  updateFood(input: UpdateFoodInput!): Food!
   updateFoodPreference(input: UpdateFoodPreferenceInput!): UserFoodPreference!
   updateHealthCondition(input: UpdateHealthConditionInput!): HealthCondition!
 
@@ -209,6 +242,12 @@ enum OtpPurpose {
   LOGIN
   PHONE_CHANGE
   REGISTRATION
+}
+
+type PaginatedFoods {
+  hasMore: Boolean!
+  items: [Food!]!
+  total: Int!
 }
 
 type PaginatedHealthConditions {
@@ -260,6 +299,14 @@ type PaginatedUserMeasurements {
 }
 
 type Query {
+  food(id: ID!): Food!
+  foods(
+    """Maximum items to return"""
+    limit: Int! = 20
+
+    """Number of items to skip"""
+    offset: Int! = 0
+  ): PaginatedFoods!
   healthCondition(id: ID!): HealthCondition!
   healthConditions(
     """Maximum items to return"""
@@ -396,6 +443,21 @@ input SetDietPreferenceInput {
 input UpdateDeviceFcmTokenInput {
   fcmToken: String!
   id: ID!
+}
+
+input UpdateFoodInput {
+  caloriesKcal: Float
+  carbohydratesG: Float
+  category: String
+  description: String
+  fatG: Float
+  fiberG: Float
+  foodCode: String
+  id: ID!
+  isActive: Boolean
+  name: String
+  nutritionBasisG: Float
+  proteinG: Float
 }
 
 input UpdateFoodPreferenceInput {
