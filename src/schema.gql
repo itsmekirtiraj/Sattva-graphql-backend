@@ -23,6 +23,31 @@ input AddUserHealthConditionInput {
   notes: String
 }
 
+type AssessmentQuestion {
+  category: String!
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  isActive: Boolean!
+  isRequired: Boolean!
+  options: [AssessmentQuestionOption!]!
+  questionKey: String!
+  questionText: String!
+  questionType: String!
+  updatedAt: DateTime!
+  validationRules: String
+}
+
+type AssessmentQuestionOption {
+  createdAt: DateTime!
+  displayOrder: Int!
+  id: ID!
+  isActive: Boolean!
+  optionKey: String!
+  optionLabel: String!
+  questionId: ID!
+}
+
 """Authentication payload with bearer access & refresh tokens"""
 type AuthPayload {
   accessToken: String!
@@ -39,6 +64,23 @@ enum ConsentType {
   MARKETING
   PRIVACY_POLICY
   TERMS_CONDITIONS
+}
+
+input CreateAssessmentQuestionInput {
+  category: String!
+  description: String
+  isRequired: Boolean
+  questionKey: String!
+  questionText: String!
+  questionType: String!
+  validationRules: String
+}
+
+input CreateAssessmentQuestionOptionInput {
+  displayOrder: Int
+  optionKey: String!
+  optionLabel: String!
+  questionId: ID!
 }
 
 input CreateFoodInput {
@@ -190,6 +232,8 @@ type Mutation {
 
   """Mark onboarding as completed for the current user"""
   completeOnboarding: UserProfile!
+  createAssessmentQuestion(input: CreateAssessmentQuestionInput!): AssessmentQuestion!
+  createAssessmentQuestionOption(input: CreateAssessmentQuestionOptionInput!): AssessmentQuestionOption!
   createFood(input: CreateFoodInput!): Food!
   createHealthCondition(input: CreateHealthConditionInput!): HealthCondition!
 
@@ -199,6 +243,8 @@ type Mutation {
   """Record a new measurement for the authenticated user"""
   createUserMeasurement(input: CreateUserMeasurementInput!): UserMeasurement!
   deactivateDietPreference(id: ID!): UserDietPreference!
+  deleteAssessmentQuestion(id: ID!): AssessmentQuestion!
+  deleteAssessmentQuestionOption(id: ID!): AssessmentQuestionOption!
   deleteFood(id: ID!): Food!
   deleteHealthCondition(id: ID!): HealthCondition!
 
@@ -221,6 +267,8 @@ type Mutation {
   revokeDevice(id: ID!): UserDevice!
   setDietPreference(input: SetDietPreferenceInput!): UserDietPreference!
   setFoodLikeDislike(input: SetFoodLikeDislikeInput!): UserFoodLikeDislike!
+  updateAssessmentQuestion(input: UpdateAssessmentQuestionInput!): AssessmentQuestion!
+  updateAssessmentQuestionOption(input: UpdateAssessmentQuestionOptionInput!): AssessmentQuestionOption!
   updateDeviceFcmToken(input: UpdateDeviceFcmTokenInput!): UserDevice!
   updateFood(input: UpdateFoodInput!): Food!
   updateFoodPreference(input: UpdateFoodPreferenceInput!): UserFoodPreference!
@@ -249,6 +297,12 @@ enum OtpPurpose {
   LOGIN
   PHONE_CHANGE
   REGISTRATION
+}
+
+type PaginatedAssessmentQuestions {
+  hasMore: Boolean!
+  items: [AssessmentQuestion!]!
+  total: Int!
 }
 
 type PaginatedFoods {
@@ -312,6 +366,14 @@ type PaginatedUserMeasurements {
 }
 
 type Query {
+  assessmentQuestion(id: ID!): AssessmentQuestion!
+  assessmentQuestions(
+    """Maximum items to return"""
+    limit: Int! = 20
+
+    """Number of items to skip"""
+    offset: Int! = 0
+  ): PaginatedAssessmentQuestions!
   food(id: ID!): Food!
   foods(
     """Maximum items to return"""
@@ -464,6 +526,26 @@ input SetFoodLikeDislikeInput {
   foodId: ID!
   notes: String
   preferenceType: FoodPreferenceType!
+}
+
+input UpdateAssessmentQuestionInput {
+  category: String
+  description: String
+  id: ID!
+  isActive: Boolean
+  isRequired: Boolean
+  questionKey: String
+  questionText: String
+  questionType: String
+  validationRules: String
+}
+
+input UpdateAssessmentQuestionOptionInput {
+  displayOrder: Int
+  id: ID!
+  isActive: Boolean
+  optionKey: String
+  optionLabel: String
 }
 
 input UpdateDeviceFcmTokenInput {
