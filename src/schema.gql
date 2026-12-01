@@ -17,6 +17,15 @@ input AddFoodPreferenceInput {
   value: String!
 }
 
+input AddTemplateQuestionInput {
+  conditionalRules: String
+  displayOrder: Int
+  isRequired: Boolean
+  questionId: ID!
+  sectionKey: String
+  templateId: ID!
+}
+
 input AddUserHealthConditionInput {
   diagnosedAt: String
   healthConditionId: ID!
@@ -46,6 +55,28 @@ type AssessmentQuestionOption {
   optionKey: String!
   optionLabel: String!
   questionId: ID!
+}
+
+type AssessmentTemplate {
+  code: String!
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  name: String!
+  questions: [AssessmentTemplateQuestion!]!
+  status: String!
+  updatedAt: DateTime!
+  version: Int!
+}
+
+type AssessmentTemplateQuestion {
+  conditionalRules: String
+  displayOrder: Int!
+  id: ID!
+  isRequired: Boolean
+  questionId: ID!
+  sectionKey: String
+  templateId: ID!
 }
 
 """Authentication payload with bearer access & refresh tokens"""
@@ -81,6 +112,13 @@ input CreateAssessmentQuestionOptionInput {
   optionKey: String!
   optionLabel: String!
   questionId: ID!
+}
+
+input CreateAssessmentTemplateInput {
+  code: String!
+  description: String
+  name: String!
+  version: Int
 }
 
 input CreateFoodInput {
@@ -228,12 +266,14 @@ type MeasurementType {
 
 type Mutation {
   addFoodPreference(input: AddFoodPreferenceInput!): UserFoodPreference!
+  addTemplateQuestion(input: AddTemplateQuestionInput!): AssessmentTemplateQuestion!
   addUserHealthCondition(input: AddUserHealthConditionInput!): UserHealthCondition!
 
   """Mark onboarding as completed for the current user"""
   completeOnboarding: UserProfile!
   createAssessmentQuestion(input: CreateAssessmentQuestionInput!): AssessmentQuestion!
   createAssessmentQuestionOption(input: CreateAssessmentQuestionOptionInput!): AssessmentQuestionOption!
+  createAssessmentTemplate(input: CreateAssessmentTemplateInput!): AssessmentTemplate!
   createFood(input: CreateFoodInput!): Food!
   createHealthCondition(input: CreateHealthConditionInput!): HealthCondition!
 
@@ -257,6 +297,7 @@ type Mutation {
   registerDevice(input: RegisterDeviceInput!): UserDevice!
   removeFoodLikeDislike(id: ID!): Boolean!
   removeFoodPreference(id: ID!): UserFoodPreference!
+  removeTemplateQuestion(id: ID!): Boolean!
   removeUserHealthCondition(id: ID!): UserHealthCondition!
 
   """Send an OTP to an existing user phone number for login"""
@@ -269,6 +310,7 @@ type Mutation {
   setFoodLikeDislike(input: SetFoodLikeDislikeInput!): UserFoodLikeDislike!
   updateAssessmentQuestion(input: UpdateAssessmentQuestionInput!): AssessmentQuestion!
   updateAssessmentQuestionOption(input: UpdateAssessmentQuestionOptionInput!): AssessmentQuestionOption!
+  updateAssessmentTemplate(input: UpdateAssessmentTemplateInput!): AssessmentTemplate!
   updateDeviceFcmToken(input: UpdateDeviceFcmTokenInput!): UserDevice!
   updateFood(input: UpdateFoodInput!): Food!
   updateFoodPreference(input: UpdateFoodPreferenceInput!): UserFoodPreference!
@@ -276,6 +318,7 @@ type Mutation {
 
   """Update an existing measurement type (Admin only)"""
   updateMeasurementType(id: Int!, input: UpdateMeasurementTypeInput!): MeasurementType!
+  updateTemplateQuestion(input: UpdateTemplateQuestionInput!): AssessmentTemplateQuestion!
   updateUserHealthCondition(input: UpdateUserHealthConditionInput!): UserHealthCondition!
 
   """Update notes on a measurement owned by the authenticated user"""
@@ -302,6 +345,12 @@ enum OtpPurpose {
 type PaginatedAssessmentQuestions {
   hasMore: Boolean!
   items: [AssessmentQuestion!]!
+  total: Int!
+}
+
+type PaginatedAssessmentTemplates {
+  hasMore: Boolean!
+  items: [AssessmentTemplate!]!
   total: Int!
 }
 
@@ -374,6 +423,14 @@ type Query {
     """Number of items to skip"""
     offset: Int! = 0
   ): PaginatedAssessmentQuestions!
+  assessmentTemplate(id: ID!): AssessmentTemplate!
+  assessmentTemplates(
+    """Maximum items to return"""
+    limit: Int! = 20
+
+    """Number of items to skip"""
+    offset: Int! = 0
+  ): PaginatedAssessmentTemplates!
   food(id: ID!): Food!
   foods(
     """Maximum items to return"""
@@ -548,6 +605,15 @@ input UpdateAssessmentQuestionOptionInput {
   optionLabel: String
 }
 
+input UpdateAssessmentTemplateInput {
+  code: String
+  description: String
+  id: ID!
+  name: String
+  status: String
+  version: Int
+}
+
 input UpdateDeviceFcmTokenInput {
   fcmToken: String!
   id: ID!
@@ -593,6 +659,14 @@ input UpdateMeasurementTypeInput {
   description: String
   isActive: Boolean
   name: String
+}
+
+input UpdateTemplateQuestionInput {
+  conditionalRules: String
+  displayOrder: Int
+  id: ID!
+  isRequired: Boolean
+  sectionKey: String
 }
 
 input UpdateUserHealthConditionInput {
