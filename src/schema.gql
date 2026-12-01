@@ -32,6 +32,15 @@ input AddUserHealthConditionInput {
   notes: String
 }
 
+input AssessmentAnswerInput {
+  answerBoolean: Boolean
+  answerDate: String
+  answerJson: String
+  answerNumber: Float
+  answerText: String
+  questionId: ID!
+}
+
 type AssessmentQuestion {
   category: String!
   createdAt: DateTime!
@@ -74,6 +83,7 @@ type AssessmentTemplateQuestion {
   displayOrder: Int!
   id: ID!
   isRequired: Boolean
+  question: AssessmentQuestion!
   questionId: ID!
   sectionKey: String
   templateId: ID!
@@ -268,6 +278,7 @@ type Mutation {
   addFoodPreference(input: AddFoodPreferenceInput!): UserFoodPreference!
   addTemplateQuestion(input: AddTemplateQuestionInput!): AssessmentTemplateQuestion!
   addUserHealthCondition(input: AddUserHealthConditionInput!): UserHealthCondition!
+  completeAssessment(id: ID!): UserAssessment!
 
   """Mark onboarding as completed for the current user"""
   completeOnboarding: UserProfile!
@@ -306,8 +317,10 @@ type Mutation {
   """Send an OTP to the user phone number for registration"""
   requestRegistrationOtp(input: RequestRegistrationOtpInput!): RequestOtpResponse!
   revokeDevice(id: ID!): UserDevice!
+  saveAssessmentAnswers(input: SaveAssessmentAnswersInput!): UserAssessment!
   setDietPreference(input: SetDietPreferenceInput!): UserDietPreference!
   setFoodLikeDislike(input: SetFoodLikeDislikeInput!): UserFoodLikeDislike!
+  startAssessment(input: StartAssessmentInput!): UserAssessment!
   updateAssessmentQuestion(input: UpdateAssessmentQuestionInput!): AssessmentQuestion!
   updateAssessmentQuestionOption(input: UpdateAssessmentQuestionOptionInput!): AssessmentQuestionOption!
   updateAssessmentTemplate(input: UpdateAssessmentTemplateInput!): AssessmentTemplate!
@@ -369,6 +382,12 @@ type PaginatedHealthConditions {
 type PaginatedMeasurementTypes {
   hasMore: Boolean!
   items: [MeasurementType!]!
+  total: Int!
+}
+
+type PaginatedUserAssessments {
+  hasMore: Boolean!
+  items: [UserAssessment!]!
   total: Int!
 }
 
@@ -465,6 +484,14 @@ type Query {
     """Number of items to skip"""
     offset: Int! = 0
   ): PaginatedMeasurementTypes!
+  myAssessment(id: ID!): UserAssessment!
+  myAssessments(
+    """Maximum items to return"""
+    limit: Int! = 20
+
+    """Number of items to skip"""
+    offset: Int! = 0
+  ): PaginatedUserAssessments!
   myConsents(
     """Maximum items to return"""
     limit: Int! = 20
@@ -572,6 +599,11 @@ input RequestRegistrationOtpInput {
   phoneNumber: String!
 }
 
+input SaveAssessmentAnswersInput {
+  answers: [AssessmentAnswerInput!]!
+  assessmentId: ID!
+}
+
 input SetDietPreferenceInput {
   dietType: DietType!
   id: ID
@@ -583,6 +615,10 @@ input SetFoodLikeDislikeInput {
   foodId: ID!
   notes: String
   preferenceType: FoodPreferenceType!
+}
+
+input StartAssessmentInput {
+  templateId: ID!
 }
 
 input UpdateAssessmentQuestionInput {
@@ -712,6 +748,32 @@ type User {
   """User profile details"""
   profile: UserProfile
   status: AccountStatus!
+  updatedAt: DateTime!
+}
+
+type UserAssessment {
+  answers: [UserAssessmentAnswer!]!
+  completedAt: DateTime
+  createdAt: DateTime!
+  id: ID!
+  startedAt: DateTime
+  status: String!
+  template: AssessmentTemplate!
+  templateId: ID!
+  updatedAt: DateTime!
+  userId: ID!
+}
+
+type UserAssessmentAnswer {
+  answerBoolean: Boolean
+  answerDate: String
+  answerJson: String
+  answerNumber: Float
+  answerText: String
+  assessmentId: ID!
+  createdAt: DateTime!
+  id: ID!
+  questionId: ID!
   updatedAt: DateTime!
 }
 
