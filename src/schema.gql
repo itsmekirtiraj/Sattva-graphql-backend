@@ -141,6 +141,11 @@ enum FoodPreferenceCategory {
   MEDICAL_RESTRICTION
 }
 
+enum FoodPreferenceType {
+  DISLIKE
+  LIKE
+}
+
 input GrantConsentInput {
   consentType: ConsentType!
   policyVersion: String!
@@ -204,6 +209,7 @@ type Mutation {
   deleteUserMeasurement(id: ID!): Boolean!
   grantConsent(input: GrantConsentInput!): UserConsent!
   registerDevice(input: RegisterDeviceInput!): UserDevice!
+  removeFoodLikeDislike(id: ID!): Boolean!
   removeFoodPreference(id: ID!): UserFoodPreference!
   removeUserHealthCondition(id: ID!): UserHealthCondition!
 
@@ -214,6 +220,7 @@ type Mutation {
   requestRegistrationOtp(input: RequestRegistrationOtpInput!): RequestOtpResponse!
   revokeDevice(id: ID!): UserDevice!
   setDietPreference(input: SetDietPreferenceInput!): UserDietPreference!
+  setFoodLikeDislike(input: SetFoodLikeDislikeInput!): UserFoodLikeDislike!
   updateDeviceFcmToken(input: UpdateDeviceFcmTokenInput!): UserDevice!
   updateFood(input: UpdateFoodInput!): Food!
   updateFoodPreference(input: UpdateFoodPreferenceInput!): UserFoodPreference!
@@ -277,6 +284,12 @@ type PaginatedUserDevices {
 type PaginatedUserDietPreferences {
   hasMore: Boolean!
   items: [UserDietPreference!]!
+  total: Int!
+}
+
+type PaginatedUserFoodLikesDislikes {
+  hasMore: Boolean!
+  items: [UserFoodLikeDislike!]!
   total: Int!
 }
 
@@ -355,6 +368,13 @@ type Query {
     """Number of items to skip"""
     offset: Int! = 0
   ): PaginatedUserDietPreferences!
+  myFoodLikesDislikes(
+    """Maximum items to return"""
+    limit: Int! = 20
+
+    """Number of items to skip"""
+    offset: Int! = 0
+  ): PaginatedUserFoodLikesDislikes!
   myFoodPreferences(
     """Maximum items to return"""
     limit: Int! = 20
@@ -438,6 +458,12 @@ input SetDietPreferenceInput {
   id: ID
   notes: String
   otherDescription: String
+}
+
+input SetFoodLikeDislikeInput {
+  foodId: ID!
+  notes: String
+  preferenceType: FoodPreferenceType!
 }
 
 input UpdateDeviceFcmTokenInput {
@@ -568,6 +594,16 @@ type UserDietPreference {
   isActive: Boolean!
   notes: String
   otherDescription: String
+  updatedAt: DateTime!
+  userId: ID!
+}
+
+type UserFoodLikeDislike {
+  createdAt: DateTime!
+  foodId: ID!
+  id: ID!
+  notes: String
+  preferenceType: FoodPreferenceType!
   updatedAt: DateTime!
   userId: ID!
 }
