@@ -10,6 +10,13 @@ enum AccountStatus {
   SUSPENDED
 }
 
+input AddFoodPreferenceInput {
+  category: FoodPreferenceCategory!
+  notes: String
+  severity: String
+  value: String!
+}
+
 input AddUserHealthConditionInput {
   diagnosedAt: String
   healthConditionId: ID!
@@ -97,6 +104,13 @@ enum DietType {
   VEGETARIAN
 }
 
+enum FoodPreferenceCategory {
+  ALLERGY
+  CULTURAL_RESTRICTION
+  INTOLERANCE
+  MEDICAL_RESTRICTION
+}
+
 input GrantConsentInput {
   consentType: ConsentType!
   policyVersion: String!
@@ -136,6 +150,7 @@ type MeasurementType {
 }
 
 type Mutation {
+  addFoodPreference(input: AddFoodPreferenceInput!): UserFoodPreference!
   addUserHealthCondition(input: AddUserHealthConditionInput!): UserHealthCondition!
 
   """Mark onboarding as completed for the current user"""
@@ -157,6 +172,7 @@ type Mutation {
   deleteUserMeasurement(id: ID!): Boolean!
   grantConsent(input: GrantConsentInput!): UserConsent!
   registerDevice(input: RegisterDeviceInput!): UserDevice!
+  removeFoodPreference(id: ID!): UserFoodPreference!
   removeUserHealthCondition(id: ID!): UserHealthCondition!
 
   """Send an OTP to an existing user phone number for login"""
@@ -167,6 +183,7 @@ type Mutation {
   revokeDevice(id: ID!): UserDevice!
   setDietPreference(input: SetDietPreferenceInput!): UserDietPreference!
   updateDeviceFcmToken(input: UpdateDeviceFcmTokenInput!): UserDevice!
+  updateFoodPreference(input: UpdateFoodPreferenceInput!): UserFoodPreference!
   updateHealthCondition(input: UpdateHealthConditionInput!): HealthCondition!
 
   """Update an existing measurement type (Admin only)"""
@@ -221,6 +238,12 @@ type PaginatedUserDevices {
 type PaginatedUserDietPreferences {
   hasMore: Boolean!
   items: [UserDietPreference!]!
+  total: Int!
+}
+
+type PaginatedUserFoodPreferences {
+  hasMore: Boolean!
+  items: [UserFoodPreference!]!
   total: Int!
 }
 
@@ -285,6 +308,13 @@ type Query {
     """Number of items to skip"""
     offset: Int! = 0
   ): PaginatedUserDietPreferences!
+  myFoodPreferences(
+    """Maximum items to return"""
+    limit: Int! = 20
+
+    """Number of items to skip"""
+    offset: Int! = 0
+  ): PaginatedUserFoodPreferences!
   myHealthCondition(id: ID!): UserHealthCondition!
   myHealthConditions(
     """Maximum items to return"""
@@ -366,6 +396,14 @@ input SetDietPreferenceInput {
 input UpdateDeviceFcmTokenInput {
   fcmToken: String!
   id: ID!
+}
+
+input UpdateFoodPreferenceInput {
+  category: FoodPreferenceCategory
+  id: ID!
+  notes: String
+  severity: String
+  value: String
 }
 
 input UpdateHealthConditionInput {
@@ -470,6 +508,19 @@ type UserDietPreference {
   otherDescription: String
   updatedAt: DateTime!
   userId: ID!
+}
+
+type UserFoodPreference {
+  category: FoodPreferenceCategory!
+  createdAt: DateTime!
+  id: ID!
+  isActive: Boolean!
+  normalizedValue: String
+  notes: String
+  severity: String
+  updatedAt: DateTime!
+  userId: ID!
+  value: String!
 }
 
 """User gender"""
