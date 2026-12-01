@@ -26,6 +26,7 @@ import { DietPreferencesModule } from './modules/diet-preferences/diet-preferenc
 import { FoodPreferencesModule } from './modules/food-preferences/food-preferences.module';
 import { FoodsModule } from './modules/foods/foods.module';
 import { FoodLikesDislikesModule } from './modules/food-likes-dislikes/food-likes-dislikes.module';
+import { AssessmentQuestionsModule } from './modules/assessment-questions/assessment-questions.module';
 
 @Module({
   imports: [
@@ -124,6 +125,7 @@ import { FoodLikesDislikesModule } from './modules/food-likes-dislikes/food-like
     FoodPreferencesModule,
     FoodsModule,
     FoodLikesDislikesModule,
+    AssessmentQuestionsModule,
   ],
   controllers: [HealthController],
   providers: [
