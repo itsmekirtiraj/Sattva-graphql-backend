@@ -314,6 +314,9 @@ type Mutation {
   """Send an OTP to an existing user phone number for login"""
   requestLoginOtp(input: RequestLoginOtpInput!): RequestOtpResponse!
 
+  """Request an OTP for changing the current user phone number"""
+  requestPhoneChangeOtp(input: RequestPhoneChangeOtpInput!): RequestOtpResponse!
+
   """Send an OTP to the user phone number for registration"""
   requestRegistrationOtp(input: RequestRegistrationOtpInput!): RequestOtpResponse!
   revokeDevice(id: ID!): UserDevice!
@@ -342,6 +345,9 @@ type Mutation {
 
   """Verify login OTP and issue bearer tokens"""
   verifyLoginOtp(input: VerifyLoginOtpInput!): AuthPayload!
+
+  """Verify OTP and update the current user phone number"""
+  verifyPhoneChangeOtp(input: VerifyPhoneChangeOtpInput!): AuthPayload!
 
   """Verify registration OTP, create user account, and issue bearer tokens"""
   verifyRegistrationOtp(input: VerifyRegistrationOtpInput!): AuthPayload!
@@ -588,6 +594,15 @@ type RequestOtpResponse {
   purpose: OtpPurpose!
   resendAvailableAt: DateTime!
   success: Boolean!
+}
+
+"""Input for requesting a phone change OTP"""
+input RequestPhoneChangeOtpInput {
+  """Dialing country code (e.g. +91)"""
+  phoneCountryCode: String = "+91"
+
+  """Local phone number without country code (digits only)"""
+  phoneNumber: String!
 }
 
 """Input for requesting a registration OTP"""
@@ -900,6 +915,18 @@ type UserProfile {
 
 """Input for verifying login OTP and issuing bearer tokens"""
 input VerifyLoginOtpInput {
+  """6-digit OTP code"""
+  otp: String!
+
+  """Dialing country code (e.g. +91)"""
+  phoneCountryCode: String = "+91"
+
+  """Local phone number without country code (digits only)"""
+  phoneNumber: String!
+}
+
+"""Input for verifying a phone change OTP"""
+input VerifyPhoneChangeOtpInput {
   """6-digit OTP code"""
   otp: String!
 
