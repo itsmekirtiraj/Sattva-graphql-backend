@@ -24,6 +24,8 @@ import { User } from '../users/entities/user.entity';
 import { AccountStatus } from '../users/enums/account-status.enum';
 import { UsersService } from '../users/users.service';
 import { AuthPayload } from './dto/auth-payload.type';
+import { RequestPhoneChangeOtpInput } from './dto/request-phone-change-otp.input';
+import { VerifyPhoneChangeOtpInput } from './dto/verify-phone-change-otp.input';
 import { RequestLoginOtpInput } from './dto/request-login-otp.input';
 import { RequestOtpResponse } from './dto/request-otp.response';
 import { RequestRegistrationOtpInput } from './dto/request-registration-otp.input';
@@ -44,7 +46,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   async requestRegistrationOtp(
     input: RequestRegistrationOtpInput,
@@ -192,6 +194,105 @@ export class AuthService {
       : UserRole.USER;
 
     return this.issueTokens(loggedInUser, primaryRole);
+  }
+
+  async requestPhoneChangeOtp(
+    userId: string,
+    input: RequestPhoneChangeOtpInput,
+    clientIp?: string,
+  ): Promise<RequestOtpResponse> {
+    const cfg = this.configService.getOrThrow<AppConfig>('app');
+    if (cfg.nodeEnv === 'production') {
+      throw new HttpException('Phone change OTP delivery is not configured', HttpStatus.SERVICE_UNAVAILABLE);
+    }
+    const result = await this.dataSource.transaction(async (manager) => {
+      const user = await manager.findOne(User, {
+        where: { id: userId }, lock: { mode: 'pessimistic_write' },
+      });
+      if (!user || user.status !== AccountStatus.ACTIVE) {
+        throw new ForbiddenException('Active account required');
+      }
+      const phoneCountryCode = input.phoneCountryCode ?? '+91';
+      const phoneNumber = input.phoneNumber;
+      const existing = await manager.findOne(User, { where: { phoneCountryCode, phoneNumber } });
+      if (existing) throw new ConflictException('Phone number is already registered');
+      const providerReference = `phone-change:${userId}:${user.phoneCountryCode}:${user.phoneNumber}`;
+      const now = new Date();
+      const latest = await manager.findOne(UserOtpVerification, {
+        where: { providerReference, purpose: OtpPurpose.PHONE_CHANGE },
+        order: { createdAt: 'DESC' },
+      });
+      const cooldown = cfg.otp.resendCooldownSeconds * 1000;
+      if (latest && now.getTime() - latest.createdAt.getTime() < cooldown) {
+        throw new HttpException('Please wait before requesting another OTP', HttpStatus.TOO_MANY_REQUESTS);
+      }
+      await manager.update(UserOtpVerification,
+        { providerReference, purpose: OtpPurpose.PHONE_CHANGE, status: OtpStatus.PENDING },
+        { status: OtpStatus.CANCELLED });
+      const code = randomInt(100000, 1000000).toString();
+      const record = await manager.save(UserOtpVerification, manager.create(UserOtpVerification, {
+        phoneCountryCode, phoneNumber, providerReference,
+        purpose: OtpPurpose.PHONE_CHANGE,
+        otpHash: hashPassword(`${userId}:${code}`),
+        status: OtpStatus.PENDING, attemptsCount: 0,
+        maxAttempts: cfg.otp.maxAttempts,
+        expiresAt: new Date(now.getTime() + cfg.otp.expiryMinutes * 60000),
+        requestIpHash: clientIp ? createHash('sha256').update(clientIp).digest('hex') : null,
+      }));
+      return { record, code, resendAvailableAt: new Date(now.getTime() + cooldown) };
+    });
+    this.logger.debug(`[DEV OTP] PHONE_CHANGE OTP for ${result.record.phoneCountryCode}${result.record.phoneNumber}: ${result.code}`);
+    return {
+      success: true, message: 'Development OTP generated', otpId: result.record.id,
+      purpose: result.record.purpose, expiresAt: result.record.expiresAt,
+      resendAvailableAt: result.resendAvailableAt,
+    };
+  }
+
+  async verifyPhoneChangeOtp(userId: string, input: VerifyPhoneChangeOtpInput): Promise<AuthPayload> {
+    const result = await this.dataSource.transaction(async (manager) => {
+      const user = await manager.findOne(User, {
+        where: { id: userId }, lock: { mode: 'pessimistic_write' },
+      });
+      if (!user || user.status !== AccountStatus.ACTIVE) {
+        throw new ForbiddenException('Active account required');
+      }
+      const phoneCountryCode = input.phoneCountryCode ?? '+91';
+      const phoneNumber = input.phoneNumber;
+      const providerReference = `phone-change:${userId}:${user.phoneCountryCode}:${user.phoneNumber}`;
+      const record = await manager.findOne(UserOtpVerification, {
+        where: { providerReference, phoneCountryCode, phoneNumber, purpose: OtpPurpose.PHONE_CHANGE },
+        order: { createdAt: 'DESC' }, lock: { mode: 'pessimistic_write' },
+      });
+      if (!record || record.status !== OtpStatus.PENDING) {
+        throw new BadRequestException('No pending phone change OTP found');
+      }
+      const now = new Date();
+      if (record.expiresAt.getTime() <= now.getTime()) {
+        record.status = OtpStatus.EXPIRED;
+        await manager.save(UserOtpVerification, record);
+        return { error: 'OTP has expired' } as const;
+      }
+      if (record.attemptsCount >= record.maxAttempts || !verifyPassword(`${userId}:${input.otp}`, record.otpHash)) {
+        record.attemptsCount = Math.min(record.attemptsCount + 1, record.maxAttempts);
+        if (record.attemptsCount >= record.maxAttempts) record.status = OtpStatus.LOCKED;
+        await manager.save(UserOtpVerification, record);
+        return { error: 'Invalid or locked OTP' } as const;
+      }
+      const existing = await manager.findOne(User, { where: { phoneCountryCode, phoneNumber } });
+      if (existing) throw new ConflictException('Phone number is already registered');
+      user.phoneCountryCode = phoneCountryCode;
+      user.phoneNumber = phoneNumber;
+      user.phoneVerifiedAt = now;
+      const savedUser = await manager.save(User, user);
+      record.status = OtpStatus.VERIFIED;
+      record.verifiedAt = now;
+      await manager.save(UserOtpVerification, record);
+      return { user: savedUser } as const;
+    });
+    if (!result.user) throw new UnauthorizedException(result.error);
+    const roles = await this.usersService.getUserRoleCodes(result.user.id);
+    return this.issueTokens(result.user, roles.includes(UserRole.ADMIN) ? UserRole.ADMIN : UserRole.USER);
   }
 
   private async createAndSendOtp(

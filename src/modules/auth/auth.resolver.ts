@@ -1,4 +1,9 @@
+
 import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
+import {
+  CurrentUser,
+  AuthenticatedUser,
+} from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { AuthService } from './auth.service';
 import { AuthPayload } from './dto/auth-payload.type';
@@ -7,6 +12,8 @@ import { RequestOtpResponse } from './dto/request-otp.response';
 import { RequestRegistrationOtpInput } from './dto/request-registration-otp.input';
 import { VerifyLoginOtpInput } from './dto/verify-login-otp.input';
 import { VerifyRegistrationOtpInput } from './dto/verify-registration-otp.input';
+import { RequestPhoneChangeOtpInput } from './dto/request-phone-change-otp.input';
+import { VerifyPhoneChangeOtpInput } from './dto/verify-phone-change-otp.input';
 
 interface RequestWithIp {
   ip?: string;
@@ -15,7 +22,7 @@ interface RequestWithIp {
 
 @Resolver()
 export class AuthResolver {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService) { }
 
   @Public()
   @Mutation(() => RequestOtpResponse, {
@@ -58,6 +65,31 @@ export class AuthResolver {
     @Args('input') input: VerifyLoginOtpInput,
   ): Promise<AuthPayload> {
     return this.authService.verifyLoginOtp(input);
+  }
+
+  @Mutation(() => RequestOtpResponse, {
+    description: 'Request an OTP for changing the current user phone number',
+  })
+  async requestPhoneChangeOtp(
+    @CurrentUser() user: AuthenticatedUser,
+    @Args('input') input: RequestPhoneChangeOtpInput,
+    @Context('req') req?: RequestWithIp,
+  ): Promise<RequestOtpResponse> {
+    return this.authService.requestPhoneChangeOtp(
+      user.id,
+      input,
+      this.extractIp(req),
+    );
+  }
+
+  @Mutation(() => AuthPayload, {
+    description: 'Verify OTP and update the current user phone number',
+  })
+  async verifyPhoneChangeOtp(
+    @CurrentUser() user: AuthenticatedUser,
+    @Args('input') input: VerifyPhoneChangeOtpInput,
+  ): Promise<AuthPayload> {
+    return this.authService.verifyPhoneChangeOtp(user.id, input);
   }
 
   private extractIp(req?: RequestWithIp): string | undefined {
