@@ -302,6 +302,9 @@ type Mutation {
   """Deactivate a measurement type (Admin only)"""
   deleteMeasurementType(id: Int!): Boolean!
 
+  """Soft-delete a user account"""
+  deleteUser(id: ID!): Boolean!
+
   """Soft-delete a measurement owned by the authenticated user"""
   deleteUserMeasurement(id: ID!): Boolean!
   grantConsent(input: GrantConsentInput!): UserConsent!
@@ -339,6 +342,9 @@ type Mutation {
 
   """Update notes on a measurement owned by the authenticated user"""
   updateUserMeasurement(id: ID!, input: UpdateUserMeasurementInput!): UserMeasurement!
+
+  """Update the status of a user account"""
+  updateUserStatus(input: UpdateUserStatusInput!): User!
 
   """Create or update the currently authenticated user profile"""
   upsertMyProfile(input: UpsertUserProfileInput!): UserProfile!
@@ -436,6 +442,12 @@ type PaginatedUserHealthConditions {
 type PaginatedUserMeasurements {
   hasMore: Boolean!
   items: [UserMeasurement!]!
+  total: Int!
+}
+
+type PaginatedUsers {
+  hasMore: Boolean!
+  items: [User!]!
   total: Int!
 }
 
@@ -545,6 +557,9 @@ type Query {
 
   """Get the currently authenticated user profile"""
   myProfile: UserProfile
+
+  """Get a registered user by ID"""
+  user(id: ID!): User!
   userConsents(
     """Maximum items to return"""
     limit: Int! = 20
@@ -565,6 +580,15 @@ type Query {
     """Number of items to skip"""
     offset: Int! = 0
   ): PaginatedUserMeasurements!
+
+  """Get a paginated list of registered users"""
+  users(
+    """Maximum items to return"""
+    limit: Int! = 20
+
+    """Number of items to skip"""
+    offset: Int! = 0
+  ): PaginatedUsers!
 }
 
 input RegisterDeviceInput {
@@ -729,6 +753,11 @@ input UpdateUserHealthConditionInput {
 """Input for updating notes on an existing user measurement"""
 input UpdateUserMeasurementInput {
   notes: String
+}
+
+input UpdateUserStatusInput {
+  status: AccountStatus!
+  userId: ID!
 }
 
 """Input for creating or updating a user profile"""
