@@ -278,6 +278,9 @@ type Mutation {
   addFoodPreference(input: AddFoodPreferenceInput!): UserFoodPreference!
   addTemplateQuestion(input: AddTemplateQuestionInput!): AssessmentTemplateQuestion!
   addUserHealthCondition(input: AddUserHealthConditionInput!): UserHealthCondition!
+
+  """Assign a system role to a user"""
+  assignUserRole(input: UserRoleInput!): Boolean!
   completeAssessment(id: ID!): UserAssessment!
 
   """Mark onboarding as completed for the current user"""
@@ -323,6 +326,9 @@ type Mutation {
   """Send an OTP to the user phone number for registration"""
   requestRegistrationOtp(input: RequestRegistrationOtpInput!): RequestOtpResponse!
   revokeDevice(id: ID!): UserDevice!
+
+  """Revoke a system role from a user"""
+  revokeUserRole(input: UserRoleInput!): Boolean!
   saveAssessmentAnswers(input: SaveAssessmentAnswersInput!): UserAssessment!
   setDietPreference(input: SetDietPreferenceInput!): UserDietPreference!
   setFoodLikeDislike(input: SetFoodLikeDislikeInput!): UserFoodLikeDislike!
@@ -558,6 +564,9 @@ type Query {
   """Get the currently authenticated user profile"""
   myProfile: UserProfile
 
+  """Get all available system roles"""
+  roles: [Role!]!
+
   """Get a registered user by ID"""
   user(id: ID!): User!
   userConsents(
@@ -636,6 +645,13 @@ input RequestRegistrationOtpInput {
 
   """Local phone number without country code (digits only)"""
   phoneNumber: String!
+}
+
+"""System role"""
+type Role {
+  code: String!
+  id: Int!
+  name: String!
 }
 
 input SaveAssessmentAnswersInput {
@@ -939,6 +955,11 @@ type UserProfile {
   state: String
   timezone: String
   updatedAt: DateTime!
+  userId: ID!
+}
+
+input UserRoleInput {
+  roleId: Int!
   userId: ID!
 }
 
