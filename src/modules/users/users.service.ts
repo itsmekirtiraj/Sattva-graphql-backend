@@ -9,7 +9,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { UserRole } from '../../common/decorators/roles.decorator';
 import { UpdateUserStatusInput } from './dto/update-user-status.input';
+import { UserRoleInput } from './dto/user-role.input';
 import { User } from './entities/user.entity';
+import { Role } from './entities/role.entity';
 import { UserRoleEntity } from './entities/user-role.entity';
 import { AccountStatus } from './enums/account-status.enum';
 
@@ -23,10 +25,16 @@ export class UsersService {
   ) { }
 
   async findById(id: string): Promise<User> {
-    const user = await this.usersRepository.findOne({ where: { id } });
+    const user = await this.usersRepository.findOne({
+      where: { id },
+    });
+
     if (!user) {
-      throw new NotFoundException(`User with id "${id}" not found`);
+      throw new NotFoundException(
+        `User with id "${id}" not found`,
+      );
     }
+
     return user;
   }
 
@@ -34,7 +42,10 @@ export class UsersService {
     if (ids.length === 0) {
       return [];
     }
-    return this.usersRepository.findBy({ id: In([...ids]) });
+
+    return this.usersRepository.findBy({
+      id: In([...ids]),
+    });
   }
 
   async findByPhone(
@@ -51,6 +62,7 @@ export class UsersService {
       where: { userId },
       relations: { role: true },
     });
+
     return userRoles
       .map((ur) => ur.role?.code)
       .filter((code): code is string => Boolean(code));
@@ -78,6 +90,7 @@ export class UsersService {
     userId: string,
   ): Promise<User> {
     await this.ensureActiveAdmin(adminId);
+
     return this.findById(userId);
   }
 
@@ -144,6 +157,138 @@ export class UsersService {
 
         await manager.save(User, user);
         await manager.softDelete(User, userId);
+      },
+    );
+
+    return true;
+  }
+
+  async findAllRoles(adminId: string): Promise<Role[]> {
+    await this.ensureActiveAdmin(adminId);
+
+    return this.usersRepository.manager.find(Role, {
+      order: { id: 'ASC' },
+    });
+  }
+
+  async assignUserRole(
+    adminId: string,
+    input: UserRoleInput,
+  ): Promise<boolean> {
+    await this.ensureActiveAdmin(adminId);
+
+    await this.usersRepository.manager.transaction(
+      async (manager) => {
+        const user = await manager.findOne(User, {
+          where: { id: input.userId },
+          lock: { mode: 'pessimistic_write' },
+        });
+
+        if (!user) {
+          throw new NotFoundException('User not found');
+        }
+
+        if (user.status !== AccountStatus.ACTIVE) {
+          throw new BadRequestException(
+            'Roles can only be assigned to active users',
+          );
+        }
+
+        const role = await manager.findOne(Role, {
+          where: { id: input.roleId },
+        });
+
+        if (!role) {
+          throw new NotFoundException('Role not found');
+        }
+
+        const existing = await manager.findOne(
+          UserRoleEntity,
+          {
+            where: {
+              userId: input.userId,
+              roleId: input.roleId,
+            },
+          },
+        );
+
+        if (existing) {
+          return;
+        }
+
+        const userRole = manager.create(UserRoleEntity, {
+          userId: input.userId,
+          roleId: input.roleId,
+          assignedAt: new Date(),
+        });
+
+        await manager.save(UserRoleEntity, userRole);
+      },
+    );
+
+    return true;
+  }
+
+  async revokeUserRole(
+    adminId: string,
+    input: UserRoleInput,
+  ): Promise<boolean> {
+    await this.ensureActiveAdmin(adminId);
+
+    await this.usersRepository.manager.transaction(
+      async (manager) => {
+        const user = await manager.findOne(User, {
+          where: { id: input.userId },
+          lock: { mode: 'pessimistic_write' },
+        });
+
+        if (!user) {
+          throw new NotFoundException('User not found');
+        }
+
+        const role = await manager.findOne(Role, {
+          where: { id: input.roleId },
+        });
+
+        if (!role) {
+          throw new NotFoundException('Role not found');
+        }
+
+        if (role.code === UserRole.USER) {
+          throw new BadRequestException(
+            'The default USER role cannot be revoked',
+          );
+        }
+
+        if (
+          adminId === input.userId &&
+          role.code === UserRole.ADMIN
+        ) {
+          throw new BadRequestException(
+            'You cannot revoke your own ADMIN role',
+          );
+        }
+
+        const existing = await manager.findOne(
+          UserRoleEntity,
+          {
+            where: {
+              userId: input.userId,
+              roleId: input.roleId,
+            },
+          },
+        );
+
+        if (!existing) {
+          throw new NotFoundException(
+            'Role is not assigned to this user',
+          );
+        }
+
+        await manager.delete(UserRoleEntity, {
+          userId: input.userId,
+          roleId: input.roleId,
+        });
       },
     );
 

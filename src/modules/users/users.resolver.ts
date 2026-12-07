@@ -22,6 +22,8 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { PaginationArgs } from '../../common/pagination/pagination.args';
 import { Paginated } from '../../common/pagination/paginated.type';
 import { UpdateUserStatusInput } from './dto/update-user-status.input';
+import { UserRoleInput } from './dto/user-role.input';
+import { Role } from './entities/role.entity';
 import { UserProfile } from './entities/user-profile.entity';
 import { User } from './entities/user.entity';
 import { UserProfileService } from './user-profile.service';
@@ -117,5 +119,46 @@ export class UsersResolver {
     id: string,
   ): Promise<boolean> {
     return this.usersService.deleteUser(currentUser.id, id);
+  }
+
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @Query(() => [Role], {
+    description: 'Get all available system roles',
+  })
+  async roles(
+    @CurrentUser() currentUser: AuthenticatedUser,
+  ): Promise<Role[]> {
+    return this.usersService.findAllRoles(currentUser.id);
+  }
+
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @Mutation(() => Boolean, {
+    description: 'Assign a system role to a user',
+  })
+  async assignUserRole(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Args('input') input: UserRoleInput,
+  ): Promise<boolean> {
+    return this.usersService.assignUserRole(
+      currentUser.id,
+      input,
+    );
+  }
+
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @Mutation(() => Boolean, {
+    description: 'Revoke a system role from a user',
+  })
+  async revokeUserRole(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Args('input') input: UserRoleInput,
+  ): Promise<boolean> {
+    return this.usersService.revokeUserRole(
+      currentUser.id,
+      input,
+    );
   }
 }
