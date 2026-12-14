@@ -32,9 +32,14 @@ describe('AuthService', () => {
   };
   let usersService: {
     findByPhone: jest.Mock;
+    findById: jest.Mock;
     getUserRoleCodes: jest.Mock;
   };
-  let jwtService: { signAsync: jest.Mock; decode: jest.Mock };
+  let jwtService: {
+    signAsync: jest.Mock;
+    verifyAsync: jest.Mock;
+    decode: jest.Mock;
+  };
   let dataSource: { transaction: jest.Mock };
 
   const mockConfig = {
@@ -60,6 +65,7 @@ describe('AuthService', () => {
 
     usersService = {
       findByPhone: jest.fn(),
+      findById: jest.fn(),
       getUserRoleCodes: jest.fn(async () => ['USER']),
     };
 
@@ -67,6 +73,7 @@ describe('AuthService', () => {
       signAsync: jest.fn(async (payload: { type?: string }) =>
         payload.type === 'refresh' ? 'mock-refresh-token' : 'mock-access-token',
       ),
+      verifyAsync: jest.fn(),
       decode: jest.fn(() => ({ exp: Math.floor(Date.now() / 1000) + 900 })),
     };
 
@@ -336,6 +343,73 @@ describe('AuthService', () => {
       expect(result.refreshToken).toBe('mock-refresh-token');
       expect(result.user.lastLoginAt).toBeInstanceOf(Date);
       expect(otpRecord.status).toBe(OtpStatus.VERIFIED);
+    });
+  });
+
+  describe('refreshToken', () => {
+    it('throws UnauthorizedException when refresh token verification fails', async () => {
+      jwtService.verifyAsync.mockRejectedValue(new Error('jwt expired'));
+
+      await expect(
+        service.refreshToken({ refreshToken: 'expired-token' }),
+      ).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('throws UnauthorizedException when token type is not refresh', async () => {
+      jwtService.verifyAsync.mockResolvedValue({ id: 'user-1', type: 'access' });
+
+      await expect(
+        service.refreshToken({ refreshToken: 'access-token' }),
+      ).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('throws ForbiddenException when user account is not active', async () => {
+      jwtService.verifyAsync.mockResolvedValue({ id: 'user-1', type: 'refresh' });
+      usersService.findById.mockResolvedValue({
+        id: 'user-1',
+        status: AccountStatus.SUSPENDED,
+      });
+
+      await expect(
+        service.refreshToken({ refreshToken: 'valid-refresh' }),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('issues fresh access and refresh tokens for an active user', async () => {
+      jwtService.verifyAsync.mockResolvedValue({ id: 'user-1', type: 'refresh' });
+      usersService.findById.mockResolvedValue({
+        id: 'user-1',
+        phoneCountryCode: '+91',
+        phoneNumber: '9876543210',
+        status: AccountStatus.ACTIVE,
+      });
+
+      const result = await service.refreshToken({
+        refreshToken: 'valid-refresh',
+      });
+
+      expect(result.tokenType).toBe('Bearer');
+      expect(result.accessToken).toBe('mock-access-token');
+      expect(result.refreshToken).toBe('mock-refresh-token');
+      expect(result.user.id).toBe('user-1');
+    });
+
+    it('embeds DIETITIAN role when user has DIETITIAN role assigned', async () => {
+      jwtService.verifyAsync.mockResolvedValue({ id: 'dietitian-1', type: 'refresh' });
+      usersService.findById.mockResolvedValue({
+        id: 'dietitian-1',
+        phoneCountryCode: '+91',
+        phoneNumber: '9876543211',
+        status: AccountStatus.ACTIVE,
+      });
+      usersService.getUserRoleCodes.mockResolvedValue(['USER', 'DIETITIAN']);
+
+      await service.refreshToken({ refreshToken: 'valid-refresh' });
+
+      expect(jwtService.signAsync).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'dietitian-1', role: 'DIETITIAN' }),
+        expect.any(Object),
+      );
     });
   });
 });

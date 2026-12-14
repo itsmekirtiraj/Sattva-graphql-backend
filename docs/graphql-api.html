@@ -1,0 +1,3082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sattva Master Backend — GraphQL API Explorer & Docs</title>
+  <style>
+    /* IBM Carbon Design System v11 — Gray 10 (Light) & Gray 100 (Dark) */
+    :root {
+      --cds-background: #f4f4f4;
+      --cds-layer-01: #ffffff;
+      --cds-layer-02: #f4f4f4;
+      --cds-layer-hover: #e8e8e8;
+      --cds-layer-accent-01: #e0e0e0;
+      --cds-field-01: #f4f4f4;
+      --cds-ui-shell: #161616;
+      --cds-ui-shell-border: #393939;
+      --cds-ui-shell-field: #262626;
+      --cds-border-subtle: #e0e0e0;
+      --cds-border-strong: #8d8d8d;
+      --cds-text-primary: #161616;
+      --cds-text-secondary: #525252;
+      --cds-text-on-color: #ffffff;
+      --cds-interactive: #0f62fe;
+      --cds-interactive-hover: #0353e9;
+      --cds-interactive-soft: #edf5ff;
+      --cds-code-bg: #161616;
+      --cds-code-text: #f4f4f4;
+      --cds-code-inline-bg: #ffffff;
+      --cds-support-success: #198038;
+      --cds-support-error: #da1e28;
+      --cds-tag-blue-bg: #d0e2ff;
+      --cds-tag-blue-fg: #0043ce;
+      --cds-tag-purple-bg: #e8daff;
+      --cds-tag-purple-fg: #6929c4;
+      --cds-tag-green-bg: #defbe6;
+      --cds-tag-green-fg: #0e6027;
+      --cds-tag-cyan-bg: #bae6ff;
+      --cds-tag-cyan-fg: #00539a;
+      --cds-tag-teal-bg: #9ef0f0;
+      --cds-tag-teal-fg: #005d5d;
+      --cds-tag-red-bg: #ffd7d9;
+      --cds-tag-red-fg: #a2191f;
+      --cds-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --cds-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --cds-background: #161616;
+      --cds-layer-01: #262626;
+      --cds-layer-02: #393939;
+      --cds-layer-hover: #353535;
+      --cds-layer-accent-01: #393939;
+      --cds-field-01: #393939;
+      --cds-ui-shell: #161616;
+      --cds-ui-shell-border: #393939;
+      --cds-ui-shell-field: #262626;
+      --cds-border-subtle: #393939;
+      --cds-border-strong: #6f6f6f;
+      --cds-text-primary: #f4f4f4;
+      --cds-text-secondary: #c6c6c6;
+      --cds-text-on-color: #ffffff;
+      --cds-interactive: #0f62fe;
+      --cds-interactive-hover: #0353e9;
+      --cds-interactive-soft: #002d9c;
+      --cds-code-bg: #0f0f0f;
+      --cds-code-text: #f4f4f4;
+      --cds-code-inline-bg: #393939;
+      --cds-support-success: #42be65;
+      --cds-support-error: #ff8389;
+      --cds-tag-blue-bg: #0043ce;
+      --cds-tag-blue-fg: #d0e2ff;
+      --cds-tag-purple-bg: #491d8b;
+      --cds-tag-purple-fg: #e8daff;
+      --cds-tag-green-bg: #0e6027;
+      --cds-tag-green-fg: #a7f0ba;
+      --cds-tag-cyan-bg: #00539a;
+      --cds-tag-cyan-fg: #bae6ff;
+      --cds-tag-teal-bg: #005d5d;
+      --cds-tag-teal-fg: #9ef0f0;
+      --cds-tag-red-bg: #a2191f;
+      --cds-tag-red-fg: #ffd7d9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--cds-sans);
+      background: var(--cds-background);
+      color: var(--cds-text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Carbon UI Shell Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--cds-ui-shell);
+      color: var(--cds-text-on-color);
+      border-bottom: 1px solid var(--cds-ui-shell-border);
+      padding: 0 20px;
+      min-height: 48px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+    }
+
+    .brand h1 {
+      font-size: 14px;
+      margin: 0;
+      font-weight: 600;
+      letter-spacing: 0.16px;
+      color: #ffffff;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #262626;
+      color: #78a9ff;
+      border: 1px solid #393939;
+      font-weight: 500;
+    }
+
+    .env-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      flex: 1;
+      justify-content: flex-end;
+      padding: 6px 0;
+    }
+
+    .env-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--cds-ui-shell-field);
+      border-bottom: 1px solid var(--cds-border-strong);
+      padding: 4px 10px;
+      height: 32px;
+    }
+
+    .env-field:focus-within {
+      outline: 2px solid #ffffff;
+      outline-offset: -2px;
+    }
+
+    .env-field label {
+      font-size: 11px;
+      color: #c6c6c6;
+      font-weight: 600;
+      letter-spacing: 0.32px;
+      text-transform: uppercase;
+    }
+
+    .env-field input,
+    .env-field select {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: var(--cds-mono);
+      font-size: 12px;
+      outline: none;
+      width: 220px;
+    }
+
+    .env-field select {
+      font-family: var(--cds-sans);
+      width: 170px;
+      cursor: pointer;
+    }
+
+    .env-field select option {
+      background: #262626;
+      color: #ffffff;
+    }
+
+    .env-field input::placeholder { color: #8d8d8d; }
+    .env-field input#tokenInput { width: 240px; }
+
+    .topbar button.btn {
+      background: #393939;
+      color: #ffffff;
+      border: 1px solid #525252;
+    }
+
+    .topbar button.btn:hover {
+      background: #4c4c4c;
+      border-color: #6f6f6f;
+      color: #ffffff;
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 296px 1fr;
+      min-height: calc(100vh - 48px);
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--cds-border-subtle); }
+    }
+
+    /* Carbon Left Side Nav */
+    .sidebar {
+      position: sticky;
+      top: 48px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      border-right: 1px solid var(--cds-border-subtle);
+      background: var(--cds-layer-01);
+      padding: 16px;
+    }
+
+    .search-box {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      border: none;
+      border-bottom: 1px solid var(--cds-border-strong);
+      background: var(--cds-field-01);
+      color: var(--cds-text-primary);
+      font-family: var(--cds-sans);
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .search-box:focus {
+      outline: 2px solid var(--cds-interactive);
+      outline-offset: -2px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .filter-pill {
+      font-family: var(--cds-sans);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--cds-border-subtle);
+      background: var(--cds-layer-02);
+      color: var(--cds-text-secondary);
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .filter-pill:hover {
+      background: var(--cds-layer-accent-01);
+      color: var(--cds-text-primary);
+    }
+
+    .filter-pill.active {
+      background: var(--cds-text-primary);
+      color: var(--cds-text-on-color);
+      border-color: var(--cds-text-primary);
+    }
+
+    .nav-group { margin-bottom: 16px; }
+
+    .nav-group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.32px;
+      color: var(--cds-text-secondary);
+      margin: 0 0 6px 0;
+      padding: 4px 6px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--cds-border-subtle);
+    }
+
+    .nav-group-title:hover {
+      color: var(--cds-interactive);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      color: var(--cds-text-secondary);
+      text-decoration: none;
+      font-size: 12.5px;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: var(--cds-layer-02);
+      color: var(--cds-text-primary);
+      border-left-color: var(--cds-interactive);
+    }
+
+    .nav-op-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--cds-mono);
+      font-size: 12px;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 24px 32px 64px;
+      max-width: 1140px;
+    }
+
+    .module-overview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .module-overview-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--cds-text-primary);
+    }
+
+    /* Carbon Clickable Tiles */
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1px;
+      background: var(--cds-border-subtle);
+      border: 1px solid var(--cds-border-subtle);
+      margin-bottom: 32px;
+    }
+
+    .module-card {
+      text-align: left;
+      background: var(--cds-layer-01);
+      border: none;
+      padding: 14px 16px;
+      cursor: pointer;
+      color: var(--cds-text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      transition: background 0.12s ease;
+    }
+
+    .module-card:hover {
+      background: var(--cds-layer-hover);
+    }
+
+    .module-card.active {
+      background: var(--cds-interactive-soft);
+      box-shadow: inset 3px 0 0 0 var(--cds-interactive);
+    }
+
+    .module-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .module-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cds-text-primary);
+    }
+
+    .module-card-count {
+      font-size: 11px;
+      font-family: var(--cds-mono);
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--cds-tag-blue-bg);
+      color: var(--cds-tag-blue-fg);
+      font-weight: 600;
+    }
+
+    .module-card-sub {
+      font-size: 12px;
+      color: var(--cds-text-secondary);
+      line-height: 1.35;
+    }
+
+    .section-header {
+      margin: 32px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--cds-border-subtle);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--cds-text-primary);
+    }
+
+    .section-header span {
+      font-size: 12.5px;
+      color: var(--cds-text-secondary);
+    }
+
+    /* Carbon Tile / Card */
+    .card {
+      background: var(--cds-layer-01);
+      border: 1px solid var(--cds-border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .card-head {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--cds-border-subtle);
+      background: var(--cds-layer-01);
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .op-title {
+      font-family: var(--cds-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--cds-text-primary);
+    }
+
+    /* Carbon Tags */
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.32px;
+    }
+
+    .badge-query { background: var(--cds-tag-blue-bg); color: var(--cds-tag-blue-fg); }
+    .badge-mutation { background: var(--cds-tag-purple-bg); color: var(--cds-tag-purple-fg); }
+    .badge-public { background: var(--cds-tag-green-bg); color: var(--cds-tag-green-fg); }
+    .badge-auth { background: var(--cds-tag-cyan-bg); color: var(--cds-tag-cyan-fg); }
+    .badge-dietitian { background: var(--cds-tag-teal-bg); color: var(--cds-tag-teal-fg); }
+    .badge-admin { background: var(--cds-tag-red-bg); color: var(--cds-tag-red-fg); }
+
+    .card-body { padding: 16px; }
+
+    .desc {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--cds-text-secondary);
+    }
+
+    .payload-meta {
+      background: var(--cds-interactive-soft);
+      border-left: 3px solid var(--cds-interactive);
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      color: var(--cds-text-primary);
+    }
+
+    .payload-meta strong { color: var(--cds-tag-blue-fg); }
+    .payload-meta code {
+      font-family: var(--cds-mono);
+      font-size: 11.5px;
+      background: var(--cds-code-inline-bg);
+      border: 1px solid var(--cds-border-subtle);
+      padding: 1px 5px;
+      color: var(--cds-text-primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cds-text-secondary);
+      letter-spacing: 0.16px;
+    }
+
+    pre, textarea.var-editor {
+      margin: 0;
+      flex: 1;
+      min-height: 170px;
+      background: var(--cds-code-bg);
+      border: 1px solid var(--cds-ui-shell-border);
+      padding: 12px 14px;
+      font-family: var(--cds-mono);
+      font-size: 12px;
+      color: var(--cds-code-text);
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    textarea.var-editor {
+      width: 100%;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea.var-editor:focus {
+      outline: 2px solid var(--cds-interactive);
+      outline-offset: -2px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    /* Carbon Buttons (0px radius, crisp states) */
+    button.btn {
+      font-family: var(--cds-sans);
+      border: 1px solid var(--cds-border-strong);
+      background: var(--cds-layer-01);
+      color: var(--cds-text-primary);
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    button.btn:hover {
+      background: var(--cds-layer-hover);
+    }
+
+    button.btn-primary {
+      background: var(--cds-interactive);
+      color: #ffffff;
+      border-color: var(--cds-interactive);
+    }
+
+    button.btn-primary:hover {
+      background: var(--cds-interactive-hover);
+      border-color: var(--cds-interactive-hover);
+      color: #ffffff;
+    }
+
+    button.btn-primary:disabled {
+      background: #c6c6c6;
+      border-color: #c6c6c6;
+      color: #8d8d8d;
+      cursor: not-allowed;
+    }
+
+    button.btn-sm {
+      padding: 4px 10px;
+      font-size: 11.5px;
+    }
+
+    .response-box {
+      margin-top: 14px;
+      display: none;
+    }
+
+    .response-box.visible { display: block; }
+
+    .response-status {
+      font-size: 12px;
+      font-family: var(--cds-mono);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-ok { color: var(--cds-support-success); font-weight: 600; }
+    .status-err { color: var(--cds-support-error); font-weight: 600; }
+
+    .empty-state {
+      padding: 40px;
+      text-align: center;
+      color: var(--cds-text-secondary);
+      background: var(--cds-layer-01);
+      border: 1px solid var(--cds-border-subtle);
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>Sattva Master Backend</h1>
+    <span class="brand-tag">GraphQL API Docs &amp; Tester</span>
+  </div>
+  <div class="env-bar">
+    <div class="env-field">
+      <label for="endpointInput">Endpoint</label>
+      <input id="endpointInput" type="text" value="http://localhost:3000/graphql" />
+    </div>
+    <div class="env-field">
+      <label for="profileSelect">Profile</label>
+      <select id="profileSelect" title="Switch between saved user/dietitian/admin token profiles"></select>
+    </div>
+    <button class="btn btn-sm" id="saveProfileBtn" type="button" title="Save current tokens as a reusable profile">Save Profile</button>
+    <button class="btn btn-sm" id="deleteProfileBtn" type="button" style="display:none" title="Delete selected profile">Del</button>
+    <div class="env-field">
+      <label for="tokenInput">Bearer Token</label>
+      <input id="tokenInput" type="password" placeholder="Paste accessToken here..." />
+    </div>
+    <span class="badge" id="sessionBadge" title="Stored JWT session status">No Token</span>
+    <button class="btn btn-sm" id="refreshNowBtn" type="button" style="display:none" title="Refresh accessToken using stored refreshToken">Refresh</button>
+    <button class="btn btn-sm" id="toggleTokenBtn" type="button">Show</button>
+    <button class="btn btn-sm" id="clearTokenBtn" type="button">Clear</button>
+    <button class="btn btn-sm" id="themeToggleBtn" type="button" title="Toggle Carbon Light / Dark theme">Dark Mode</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <input id="searchInput" class="search-box" type="search" placeholder="Search API, field, or enum..." />
+    <div class="filter-row" id="filterRow">
+      <button class="filter-pill active" data-filter="all" type="button">All</button>
+      <button class="filter-pill" data-filter="query" type="button">Query</button>
+      <button class="filter-pill" data-filter="mutation" type="button">Mutation</button>
+      <button class="filter-pill" data-filter="public" type="button">Public</button>
+      <button class="filter-pill" data-filter="auth" type="button">User (Bearer)</button>
+      <button class="filter-pill" data-filter="dietitian" type="button">Dietitian</button>
+      <button class="filter-pill" data-filter="admin" type="button">Admin</button>
+    </div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <main class="main" id="mainContent"></main>
+</div>
+
+<script>
+const API_SECTIONS = [
+  {
+    id: 'auth',
+    title: '1. Authentication (Phone OTP)',
+    subtitle: 'Registration, Login & Phone Change via OTP',
+    ops: [
+      {
+        name: 'requestRegistrationOtp',
+        type: 'mutation',
+        auth: 'public',
+        description: 'Send a 6-digit registration OTP to a new phone number. In dev mode, the OTP is printed in server logs.',
+        payloadInfo: 'Required: <code>phoneNumber</code> (6-15 digits). Optional: <code>phoneCountryCode</code> (default <code>"+91"</code>).',
+        query: `mutation RequestRegistrationOtp($input: RequestRegistrationOtpInput!) {
+  requestRegistrationOtp(input: $input) {
+    success
+    message
+    otpId
+    purpose
+    expiresAt
+    resendAvailableAt
+  }
+}`,
+        variables: { input: { phoneCountryCode: '+91', phoneNumber: '9876543210' } }
+      },
+      {
+        name: 'verifyRegistrationOtp',
+        type: 'mutation',
+        auth: 'public',
+        canSaveToken: true,
+        description: 'Verify registration OTP, create the user account with USER role, and issue accessToken + refreshToken.',
+        payloadInfo: 'Required: <code>phoneNumber</code>, <code>otp</code> (6 digits). Optional: <code>phoneCountryCode</code> (default <code>"+91"</code>).',
+        query: `mutation VerifyRegistrationOtp($input: VerifyRegistrationOtpInput!) {
+  verifyRegistrationOtp(input: $input) {
+    tokenType
+    accessToken
+    accessTokenExpiry
+    refreshToken
+    refreshTokenExpiry
+    user {
+      id
+      phoneCountryCode
+      phoneNumber
+      status
+      phoneVerifiedAt
+    }
+  }
+}`,
+        variables: { input: { phoneCountryCode: '+91', phoneNumber: '9876543210', otp: '123456' } }
+      },
+      {
+        name: 'requestLoginOtp',
+        type: 'mutation',
+        auth: 'public',
+        description: 'Send a 6-digit login OTP to an existing active user phone number.',
+        payloadInfo: 'Required: <code>phoneNumber</code>. Optional: <code>phoneCountryCode</code> (default <code>"+91"</code>).',
+        query: `mutation RequestLoginOtp($input: RequestLoginOtpInput!) {
+  requestLoginOtp(input: $input) {
+    success
+    message
+    otpId
+    purpose
+    expiresAt
+    resendAvailableAt
+  }
+}`,
+        variables: { input: { phoneCountryCode: '+91', phoneNumber: '9876543210' } }
+      },
+      {
+        name: 'verifyLoginOtp',
+        type: 'mutation',
+        auth: 'public',
+        canSaveToken: true,
+        description: 'Verify login OTP, update lastLoginAt, and issue accessToken + refreshToken.',
+        payloadInfo: 'Required: <code>phoneNumber</code>, <code>otp</code> (6 digits). Optional: <code>phoneCountryCode</code>.',
+        query: `mutation VerifyLoginOtp($input: VerifyLoginOtpInput!) {
+  verifyLoginOtp(input: $input) {
+    tokenType
+    accessToken
+    accessTokenExpiry
+    refreshToken
+    refreshTokenExpiry
+    user {
+      id
+      phoneCountryCode
+      phoneNumber
+      status
+      lastLoginAt
+    }
+  }
+}`,
+        variables: { input: { phoneCountryCode: '+91', phoneNumber: '9876543210', otp: '123456' } }
+      },
+      {
+        name: 'refreshToken',
+        type: 'mutation',
+        auth: 'public',
+        canSaveToken: true,
+        description: 'Exchange a valid refreshToken for a new accessToken and refreshToken when the accessToken expires.',
+        payloadInfo: 'Required: <code>refreshToken</code> (JWT refresh token).',
+        query: `mutation RefreshToken($input: RefreshTokenInput!) {
+  refreshToken(input: $input) {
+    tokenType
+    accessToken
+    accessTokenExpiry
+    refreshToken
+    refreshTokenExpiry
+    user {
+      id
+      phoneCountryCode
+      phoneNumber
+      status
+    }
+  }
+}`,
+        variables: { input: { refreshToken: '<REFRESH_TOKEN>' } }
+      },
+      {
+        name: 'requestPhoneChangeOtp',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Request an OTP to change the authenticated user phone number.',
+        payloadInfo: 'Required: <code>phoneNumber</code> (new number). Optional: <code>phoneCountryCode</code>.',
+        query: `mutation RequestPhoneChangeOtp($input: RequestPhoneChangeOtpInput!) {
+  requestPhoneChangeOtp(input: $input) {
+    success
+    message
+    otpId
+    purpose
+    expiresAt
+    resendAvailableAt
+  }
+}`,
+        variables: { input: { phoneCountryCode: '+91', phoneNumber: '9988776655' } }
+      },
+      {
+        name: 'verifyPhoneChangeOtp',
+        type: 'mutation',
+        auth: 'auth',
+        canSaveToken: true,
+        description: 'Verify OTP and update the authenticated user phone number, returning refreshed tokens.',
+        payloadInfo: 'Required: <code>phoneNumber</code>, <code>otp</code>. Optional: <code>phoneCountryCode</code>.',
+        query: `mutation VerifyPhoneChangeOtp($input: VerifyPhoneChangeOtpInput!) {
+  verifyPhoneChangeOtp(input: $input) {
+    tokenType
+    accessToken
+    accessTokenExpiry
+    refreshToken
+    refreshTokenExpiry
+    user {
+      id
+      phoneCountryCode
+      phoneNumber
+      phoneVerifiedAt
+    }
+  }
+}`,
+        variables: { input: { phoneCountryCode: '+91', phoneNumber: '9988776655', otp: '123456' } }
+      }
+    ]
+  },
+  {
+    id: 'users',
+    title: '2. Users, Profile & Admin Roles',
+    subtitle: 'Current user, profile onboarding, and admin user/role management',
+    ops: [
+      {
+        name: 'me',
+        type: 'query',
+        auth: 'auth',
+        description: 'Get the currently authenticated user and their nested profile.',
+        payloadInfo: 'No input variables required. Uses <code>Authorization: Bearer &lt;token&gt;</code>.',
+        query: `query Me {
+  me {
+    id
+    phoneCountryCode
+    phoneNumber
+    phoneVerifiedAt
+    status
+    lastLoginAt
+    createdAt
+    profile {
+      displayName
+      firstName
+      lastName
+      onboardingCompletedAt
+    }
+  }
+}`,
+        variables: {}
+      },
+      {
+        name: 'myProfile',
+        type: 'query',
+        auth: 'auth',
+        description: 'Get the authenticated user profile (returns null if not yet created).',
+        payloadInfo: 'No input variables required.',
+        query: `query MyProfile {
+  myProfile {
+    userId
+    firstName
+    lastName
+    displayName
+    dateOfBirth
+    gender
+    city
+    state
+    country
+    profileImageUrl
+    preferredLanguage
+    timezone
+    onboardingCompletedAt
+  }
+}`,
+        variables: {}
+      },
+      {
+        name: 'upsertMyProfile',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Create or update the authenticated user profile.',
+        payloadInfo: 'All fields optional. <code>dateOfBirth</code>: <code>YYYY-MM-DD</code>. <code>gender</code>: <code>MALE</code> | <code>FEMALE</code>. <code>markOnboardingCompleted</code>: boolean.',
+        query: `mutation UpsertMyProfile($input: UpsertUserProfileInput!) {
+  upsertMyProfile(input: $input) {
+    userId
+    firstName
+    lastName
+    displayName
+    dateOfBirth
+    gender
+    city
+    state
+    country
+    preferredLanguage
+    timezone
+    onboardingCompletedAt
+    updatedAt
+  }
+}`,
+        variables: {
+          input: {
+            firstName: 'Aarav',
+            lastName: 'Sharma',
+            displayName: 'Aarav S.',
+            dateOfBirth: '1995-08-15',
+            gender: 'MALE',
+            city: 'Pune',
+            state: 'Maharashtra',
+            country: 'India',
+            preferredLanguage: 'en',
+            timezone: 'Asia/Kolkata',
+            markOnboardingCompleted: true
+          }
+        }
+      },
+      {
+        name: 'completeOnboarding',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Mark onboarding as completed for the current user.',
+        payloadInfo: 'No input variables required.',
+        query: `mutation CompleteOnboarding {
+  completeOnboarding {
+    userId
+    onboardingCompletedAt
+  }
+}`,
+        variables: {}
+      },
+      {
+        name: 'users',
+        type: 'query',
+        auth: 'dietitian',
+        description: 'Get a paginated list of registered users.',
+        payloadInfo: 'Optional pagination: <code>limit</code> (default 20), <code>offset</code> (default 0).',
+        query: `query Users($limit: Int! = 20, $offset: Int! = 0) {
+  users(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      phoneCountryCode
+      phoneNumber
+      status
+      createdAt
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'user',
+        type: 'query',
+        auth: 'dietitian',
+        description: 'Get a single registered user by ID.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `query User($id: ID!) {
+  user(id: $id) {
+    id
+    phoneCountryCode
+    phoneNumber
+    status
+    profile {
+      displayName
+    }
+  }
+}`,
+        variables: { id: '<USER_UUID>' }
+      },
+      {
+        name: 'roles',
+        type: 'query',
+        auth: 'admin',
+        description: 'List all available system roles.',
+        payloadInfo: 'No input variables required.',
+        query: `query Roles {
+  roles {
+    id
+    code
+    name
+  }
+}`,
+        variables: {}
+      },
+      {
+        name: 'assignUserRole',
+        type: 'mutation',
+        auth: 'admin',
+        description: 'Assign a system role to a user.',
+        payloadInfo: 'Required: <code>userId</code> (UUID), <code>roleId</code> (Int).',
+        query: `mutation AssignUserRole($input: UserRoleInput!) {
+  assignUserRole(input: $input)
+}`,
+        variables: { input: { userId: '<USER_UUID>', roleId: 1 } }
+      },
+      {
+        name: 'revokeUserRole',
+        type: 'mutation',
+        auth: 'admin',
+        description: 'Revoke a system role from a user.',
+        payloadInfo: 'Required: <code>userId</code> (UUID), <code>roleId</code> (Int).',
+        query: `mutation RevokeUserRole($input: UserRoleInput!) {
+  revokeUserRole(input: $input)
+}`,
+        variables: { input: { userId: '<USER_UUID>', roleId: 1 } }
+      },
+      {
+        name: 'updateUserStatus',
+        type: 'mutation',
+        auth: 'admin',
+        description: 'Update user account lifecycle status.',
+        payloadInfo: 'Required: <code>userId</code> (UUID), <code>status</code>: <code>ACTIVE</code> | <code>INACTIVE</code> | <code>SUSPENDED</code> | <code>DELETED</code>.',
+        query: `mutation UpdateUserStatus($input: UpdateUserStatusInput!) {
+  updateUserStatus(input: $input) {
+    id
+    status
+  }
+}`,
+        variables: { input: { userId: '<USER_UUID>', status: 'ACTIVE' } }
+      },
+      {
+        name: 'deleteUser',
+        type: 'mutation',
+        auth: 'admin',
+        description: 'Soft-delete a user account.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation DeleteUser($id: ID!) {
+  deleteUser(id: $id)
+}`,
+        variables: { id: '<USER_UUID>' }
+      }
+    ]
+  },
+  {
+    id: 'consents',
+    title: '3. User Consents',
+    subtitle: 'Policy & health data consent tracking',
+    ops: [
+      {
+        name: 'grantConsent',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Grant consent for a specific policy type and version.',
+        payloadInfo: 'Required: <code>consentType</code> (<code>PRIVACY_POLICY</code> | <code>TERMS_CONDITIONS</code> | <code>HEALTH_DATA_PROCESSING</code> | <code>AI_PROCESSING</code> | <code>MARKETING</code>), <code>policyVersion</code>.',
+        query: `mutation GrantConsent($input: GrantConsentInput!) {
+  grantConsent(input: $input) {
+    id
+    userId
+    consentType
+    policyVersion
+    granted
+    grantedAt
+    withdrawnAt
+  }
+}`,
+        variables: { input: { consentType: 'HEALTH_DATA_PROCESSING', policyVersion: 'v1.0' } }
+      },
+      {
+        name: 'myConsents',
+        type: 'query',
+        auth: 'auth',
+        description: 'List consents for the authenticated user.',
+        payloadInfo: 'Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query MyConsents($limit: Int! = 20, $offset: Int! = 0) {
+  myConsents(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      consentType
+      policyVersion
+      granted
+      grantedAt
+      withdrawnAt
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'withdrawConsent',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Withdraw a previously granted consent.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation WithdrawConsent($id: ID!) {
+  withdrawConsent(id: $id) {
+    id
+    granted
+    withdrawnAt
+  }
+}`,
+        variables: { id: '<CONSENT_UUID>' }
+      },
+      {
+        name: 'userConsents',
+        type: 'query',
+        auth: 'dietitian',
+        description: 'Admin: List consents for a specific user.',
+        payloadInfo: 'Required: <code>userId</code> (UUID). Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query UserConsents($userId: ID!, $limit: Int! = 20, $offset: Int! = 0) {
+  userConsents(userId: $userId, limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      consentType
+      policyVersion
+      granted
+      grantedAt
+    }
+  }
+}`,
+        variables: { userId: '<USER_UUID>', limit: 20, offset: 0 }
+      }
+    ]
+  },
+  {
+    id: 'devices',
+    title: '4. User Devices',
+    subtitle: 'App installation & FCM push token management',
+    ops: [
+      {
+        name: 'registerDevice',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Register or update an app device installation.',
+        payloadInfo: 'Required: <code>deviceId</code>, <code>platform</code> (<code>ANDROID</code> | <code>IOS</code> | <code>WEB</code>). Optional: <code>deviceName</code>, <code>deviceModel</code>, <code>osVersion</code>, <code>appVersion</code>, <code>fcmToken</code>.',
+        query: `mutation RegisterDevice($input: RegisterDeviceInput!) {
+  registerDevice(input: $input) {
+    id
+    userId
+    deviceId
+    platform
+    deviceName
+    status
+    createdAt
+  }
+}`,
+        variables: {
+          input: {
+            deviceId: 'pixel-8-001',
+            platform: 'ANDROID',
+            deviceName: 'Aarav Pixel',
+            deviceModel: 'Pixel 8',
+            osVersion: '15',
+            appVersion: '1.0.0',
+            fcmToken: 'sample-fcm-token-123'
+          }
+        }
+      },
+      {
+        name: 'myDevices',
+        type: 'query',
+        auth: 'auth',
+        description: 'List registered devices for the authenticated user.',
+        payloadInfo: 'Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query MyDevices($limit: Int! = 20, $offset: Int! = 0) {
+  myDevices(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      deviceId
+      platform
+      status
+      lastSeenAt
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'myDevice',
+        type: 'query',
+        auth: 'auth',
+        description: 'Get a single registered device by ID.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `query MyDevice($id: ID!) {
+  myDevice(id: $id) {
+    id
+    deviceId
+    platform
+    deviceName
+    status
+    fcmTokenUpdatedAt
+  }
+}`,
+        variables: { id: '<DEVICE_UUID>' }
+      },
+      {
+        name: 'updateDeviceFcmToken',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Update the FCM push token for a device.',
+        payloadInfo: 'Required: <code>id</code> (UUID), <code>fcmToken</code>.',
+        query: `mutation UpdateDeviceFcmToken($input: UpdateDeviceFcmTokenInput!) {
+  updateDeviceFcmToken(input: $input) {
+    id
+    fcmTokenUpdatedAt
+    status
+  }
+}`,
+        variables: { input: { id: '<DEVICE_UUID>', fcmToken: 'updated-fcm-token-456' } }
+      },
+      {
+        name: 'revokeDevice',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Revoke a device installation.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation RevokeDevice($id: ID!) {
+  revokeDevice(id: $id) {
+    id
+    status
+    revokedAt
+  }
+}`,
+        variables: { id: '<DEVICE_UUID>' }
+      }
+    ]
+  },
+  {
+    id: 'measurements',
+    title: '5. Measurements',
+    subtitle: 'Measurement catalog & historical user readings',
+    ops: [
+      {
+        name: 'measurementSources',
+        type: 'query',
+        auth: 'auth',
+        description: 'List supported measurement source enums.',
+        payloadInfo: 'No input variables required.',
+        query: `query MeasurementSources {
+  measurementSources
+}`,
+        variables: {}
+      },
+      {
+        name: 'createMeasurementType',
+        type: 'mutation',
+        auth: 'admin',
+        description: 'Admin: Create a new measurement type in the catalog.',
+        payloadInfo: 'Required: <code>code</code>, <code>name</code>, <code>category</code>, <code>defaultUnit</code>. Optional: <code>description</code>, <code>isActive</code> (default true).',
+        query: `mutation CreateMeasurementType($input: CreateMeasurementTypeInput!) {
+  createMeasurementType(input: $input) {
+    id
+    code
+    name
+    category
+    defaultUnit
+    isActive
+  }
+}`,
+        variables: {
+          input: {
+            code: 'weight',
+            name: 'Body Weight',
+            category: 'body',
+            defaultUnit: 'kg',
+            description: 'Body weight in kilograms',
+            isActive: true
+          }
+        }
+      },
+      {
+        name: 'updateMeasurementType',
+        type: 'mutation',
+        auth: 'admin',
+        description: 'Admin: Update an existing measurement type.',
+        payloadInfo: 'Required: <code>id</code> (Int), <code>input</code>.',
+        query: `mutation UpdateMeasurementType($id: Int!, $input: UpdateMeasurementTypeInput!) {
+  updateMeasurementType(id: $id, input: $input) {
+    id
+    name
+    defaultUnit
+    isActive
+  }
+}`,
+        variables: { id: 1, input: { name: 'Body Weight (kg)' } }
+      },
+      {
+        name: 'deleteMeasurementType',
+        type: 'mutation',
+        auth: 'admin',
+        description: 'Admin: Deactivate a measurement type.',
+        payloadInfo: 'Required: <code>id</code> (Int).',
+        query: `mutation DeleteMeasurementType($id: Int!) {
+  deleteMeasurementType(id: $id)
+}`,
+        variables: { id: 1 }
+      },
+      {
+        name: 'measurementTypes',
+        type: 'query',
+        auth: 'auth',
+        description: 'List measurement types with pagination.',
+        payloadInfo: 'Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query MeasurementTypes($limit: Int! = 20, $offset: Int! = 0) {
+  measurementTypes(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      code
+      name
+      category
+      defaultUnit
+      isActive
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'measurementType',
+        type: 'query',
+        auth: 'auth',
+        description: 'Get a single measurement type by ID.',
+        payloadInfo: 'Required: <code>id</code> (Int).',
+        query: `query MeasurementType($id: Int!) {
+  measurementType(id: $id) {
+    id
+    code
+    name
+    defaultUnit
+  }
+}`,
+        variables: { id: 1 }
+      },
+      {
+        name: 'createUserMeasurement',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Record a new measurement reading for the authenticated user.',
+        payloadInfo: 'Required: <code>measurementTypeId</code> (Int), <code>value</code> (decimal string), <code>measuredAt</code> (ISO DateTime). Optional: <code>unit</code>, <code>source</code> (<code>USER</code> must use <code>USER</code>; <code>DIETITIAN</code> may use <code>USER</code> or <code>DIETITIAN</code>; <code>ADMIN</code> may use any), <code>notes</code>.',
+        query: `mutation CreateUserMeasurement($input: CreateUserMeasurementInput!) {
+  createUserMeasurement(input: $input) {
+    id
+    measurementTypeId
+    value
+    unit
+    measuredAt
+    source
+    notes
+    measurementType {
+      code
+      name
+    }
+  }
+}`,
+        variables: {
+          input: {
+            measurementTypeId: 1,
+            value: '72.450',
+            unit: 'kg',
+            measuredAt: '2026-11-29T07:30:00.000Z',
+            source: 'USER',
+            notes: 'Morning fasted weight'
+          }
+        }
+      },
+      {
+        name: 'userMeasurements',
+        type: 'query',
+        auth: 'auth',
+        description: 'List historical measurements for the authenticated user.',
+        payloadInfo: 'Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query UserMeasurements($limit: Int! = 20, $offset: Int! = 0) {
+  userMeasurements(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      value
+      unit
+      measuredAt
+      source
+      notes
+      measurementType {
+        code
+        name
+      }
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'userMeasurement',
+        type: 'query',
+        auth: 'auth',
+        description: 'Get a single user measurement by ID.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `query UserMeasurement($id: ID!) {
+  userMeasurement(id: $id) {
+    id
+    value
+    unit
+    measuredAt
+    notes
+  }
+}`,
+        variables: { id: '<MEASUREMENT_UUID>' }
+      },
+      {
+        name: 'updateUserMeasurement',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Update notes on an existing user measurement.',
+        payloadInfo: 'Required: <code>id</code> (UUID). Optional: <code>notes</code>.',
+        query: `mutation UpdateUserMeasurement($id: ID!, $input: UpdateUserMeasurementInput!) {
+  updateUserMeasurement(id: $id, input: $input) {
+    id
+    notes
+    updatedAt
+  }
+}`,
+        variables: { id: '<MEASUREMENT_UUID>', input: { notes: 'Updated note' } }
+      },
+      {
+        name: 'deleteUserMeasurement',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Soft-delete a user measurement.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation DeleteUserMeasurement($id: ID!) {
+  deleteUserMeasurement(id: $id)
+}`,
+        variables: { id: '<MEASUREMENT_UUID>' }
+      }
+    ]
+  },
+  {
+    id: 'health-conditions',
+    title: '6. Health Conditions',
+    subtitle: 'Health conditions master catalog & user conditions',
+    ops: [
+      {
+        name: 'createHealthCondition',
+        type: 'mutation',
+        auth: 'admin',
+        description: 'Admin: Create a health condition in the master catalog.',
+        payloadInfo: 'Required: <code>code</code>, <code>name</code>. Optional: <code>category</code>, <code>description</code>.',
+        query: `mutation CreateHealthCondition($input: CreateHealthConditionInput!) {
+  createHealthCondition(input: $input) {
+    id
+    code
+    name
+    category
+    isActive
+  }
+}`,
+        variables: {
+          input: {
+            code: 'type_2_diabetes',
+            name: 'Type 2 Diabetes',
+            category: 'metabolic',
+            description: 'Chronic metabolic condition'
+          }
+        }
+      },
+      {
+        name: 'updateHealthCondition',
+        type: 'mutation',
+        auth: 'admin',
+        description: 'Admin: Update a health condition.',
+        payloadInfo: 'Required: <code>id</code> (UUID). Optional: <code>code</code>, <code>name</code>, <code>category</code>, <code>description</code>, <code>isActive</code>.',
+        query: `mutation UpdateHealthCondition($input: UpdateHealthConditionInput!) {
+  updateHealthCondition(input: $input) {
+    id
+    name
+    isActive
+  }
+}`,
+        variables: { input: { id: '<HEALTH_CONDITION_UUID>', name: 'Type 2 Diabetes Mellitus' } }
+      },
+      {
+        name: 'deleteHealthCondition',
+        type: 'mutation',
+        auth: 'admin',
+        description: 'Admin: Deactivate a health condition.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation DeleteHealthCondition($id: ID!) {
+  deleteHealthCondition(id: $id) {
+    id
+    isActive
+  }
+}`,
+        variables: { id: '<HEALTH_CONDITION_UUID>' }
+      },
+      {
+        name: 'healthConditions',
+        type: 'query',
+        auth: 'auth',
+        description: 'List active health conditions.',
+        payloadInfo: 'Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query HealthConditions($limit: Int! = 20, $offset: Int! = 0) {
+  healthConditions(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      code
+      name
+      category
+      isActive
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'healthCondition',
+        type: 'query',
+        auth: 'auth',
+        description: 'Get a single health condition by ID.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `query HealthCondition($id: ID!) {
+  healthCondition(id: $id) {
+    id
+    code
+    name
+    description
+  }
+}`,
+        variables: { id: '<HEALTH_CONDITION_UUID>' }
+      },
+      {
+        name: 'addUserHealthCondition',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Add a health condition to the authenticated user.',
+        payloadInfo: 'Required: <code>healthConditionId</code> (UUID). Optional: <code>diagnosedAt</code> (YYYY-MM-DD), <code>notes</code>.',
+        query: `mutation AddUserHealthCondition($input: AddUserHealthConditionInput!) {
+  addUserHealthCondition(input: $input) {
+    id
+    userId
+    healthConditionId
+    diagnosisStatus
+    conditionStatus
+    diagnosedAt
+    notes
+    reportedAt
+  }
+}`,
+        variables: {
+          input: {
+            healthConditionId: '<HEALTH_CONDITION_UUID>',
+            diagnosedAt: '2024-05-10',
+            notes: 'Managed with diet'
+          }
+        }
+      },
+      {
+        name: 'myHealthConditions',
+        type: 'query',
+        auth: 'auth',
+        description: 'List health conditions for the authenticated user.',
+        payloadInfo: 'Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query MyHealthConditions($limit: Int! = 20, $offset: Int! = 0) {
+  myHealthConditions(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      healthConditionId
+      diagnosisStatus
+      conditionStatus
+      diagnosedAt
+      notes
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'myHealthCondition',
+        type: 'query',
+        auth: 'auth',
+        description: 'Get a single user health condition by ID.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `query MyHealthCondition($id: ID!) {
+  myHealthCondition(id: $id) {
+    id
+    healthConditionId
+    conditionStatus
+    notes
+  }
+}`,
+        variables: { id: '<USER_HEALTH_CONDITION_UUID>' }
+      },
+      {
+        name: 'updateUserHealthCondition',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Update notes or diagnosis date for a user health condition.',
+        payloadInfo: 'Required: <code>id</code> (UUID). Optional: <code>diagnosedAt</code>, <code>notes</code>.',
+        query: `mutation UpdateUserHealthCondition($input: UpdateUserHealthConditionInput!) {
+  updateUserHealthCondition(input: $input) {
+    id
+    diagnosedAt
+    notes
+    updatedAt
+  }
+}`,
+        variables: { input: { id: '<USER_HEALTH_CONDITION_UUID>', notes: 'Updated notes' } }
+      },
+      {
+        name: 'removeUserHealthCondition',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Remove/deactivate a user health condition.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation RemoveUserHealthCondition($id: ID!) {
+  removeUserHealthCondition(id: $id) {
+    id
+    conditionStatus
+  }
+}`,
+        variables: { id: '<USER_HEALTH_CONDITION_UUID>' }
+      }
+    ]
+  },
+  {
+    id: 'diet-preferences',
+    title: '7. Diet Preferences',
+    subtitle: 'User diet type (Vegetarian, Vegan, Jain, etc.)',
+    ops: [
+      {
+        name: 'setDietPreference',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Create or update the authenticated user diet preference.',
+        payloadInfo: 'Required: <code>dietType</code> (<code>VEGETARIAN</code> | <code>EGGETARIAN</code> | <code>NON_VEGETARIAN</code> | <code>VEGAN</code> | <code>PESCATARIAN</code> | <code>JAIN</code> | <code>FLEXITARIAN</code> | <code>OTHER</code>). Optional: <code>id</code>, <code>otherDescription</code>, <code>notes</code>.',
+        query: `mutation SetDietPreference($input: SetDietPreferenceInput!) {
+  setDietPreference(input: $input) {
+    id
+    userId
+    dietType
+    otherDescription
+    notes
+    isActive
+    createdAt
+    updatedAt
+  }
+}`,
+        variables: { input: { dietType: 'VEGETARIAN', notes: 'No onion/garlic on Mondays' } }
+      },
+      {
+        name: 'myDietPreferences',
+        type: 'query',
+        auth: 'auth',
+        description: 'List diet preferences for the authenticated user.',
+        payloadInfo: 'Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query MyDietPreferences($limit: Int! = 20, $offset: Int! = 0) {
+  myDietPreferences(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      dietType
+      otherDescription
+      notes
+      isActive
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'deactivateDietPreference',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Deactivate a diet preference.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation DeactivateDietPreference($id: ID!) {
+  deactivateDietPreference(id: $id) {
+    id
+    isActive
+  }
+}`,
+        variables: { id: '<DIET_PREF_UUID>' }
+      }
+    ]
+  },
+  {
+    id: 'food-preferences',
+    title: '8. Food Preferences',
+    subtitle: 'Allergies, intolerances, cultural & medical restrictions',
+    ops: [
+      {
+        name: 'addFoodPreference',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Add a food allergy, intolerance, or restriction.',
+        payloadInfo: 'Required: <code>category</code> (<code>ALLERGY</code> | <code>INTOLERANCE</code> | <code>CULTURAL_RESTRICTION</code> | <code>MEDICAL_RESTRICTION</code>), <code>value</code>. Optional: <code>severity</code>, <code>notes</code>.',
+        query: `mutation AddFoodPreference($input: AddFoodPreferenceInput!) {
+  addFoodPreference(input: $input) {
+    id
+    userId
+    category
+    value
+    normalizedValue
+    severity
+    notes
+    isActive
+  }
+}`,
+        variables: {
+          input: {
+            category: 'ALLERGY',
+            value: 'Peanuts',
+            severity: 'high',
+            notes: 'Avoid all peanut products'
+          }
+        }
+      },
+      {
+        name: 'myFoodPreferences',
+        type: 'query',
+        auth: 'auth',
+        description: 'List food preferences for the authenticated user.',
+        payloadInfo: 'Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query MyFoodPreferences($limit: Int! = 20, $offset: Int! = 0) {
+  myFoodPreferences(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      category
+      value
+      severity
+      notes
+      isActive
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'updateFoodPreference',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Update an existing food preference.',
+        payloadInfo: 'Required: <code>id</code> (UUID). Optional: <code>category</code>, <code>value</code>, <code>severity</code>, <code>notes</code>.',
+        query: `mutation UpdateFoodPreference($input: UpdateFoodPreferenceInput!) {
+  updateFoodPreference(input: $input) {
+    id
+    severity
+    notes
+    updatedAt
+  }
+}`,
+        variables: { input: { id: '<FOOD_PREF_UUID>', severity: 'moderate' } }
+      },
+      {
+        name: 'removeFoodPreference',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Remove/deactivate a food preference.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation RemoveFoodPreference($id: ID!) {
+  removeFoodPreference(id: $id) {
+    id
+    isActive
+  }
+}`,
+        variables: { id: '<FOOD_PREF_UUID>' }
+      }
+    ]
+  },
+  {
+    id: 'foods',
+    title: '9. Foods Catalog',
+    subtitle: 'Master food & nutrition database',
+    ops: [
+      {
+        name: 'createFood',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Create a food item with nutrition facts.',
+        payloadInfo: 'Required: <code>foodCode</code>, <code>name</code>. Optional: <code>category</code>, <code>description</code>, <code>caloriesKcal</code>, <code>proteinG</code>, <code>carbohydratesG</code>, <code>fatG</code>, <code>fiberG</code>, <code>nutritionBasisG</code>.',
+        query: `mutation CreateFood($input: CreateFoodInput!) {
+  createFood(input: $input) {
+    id
+    foodCode
+    name
+    category
+    caloriesKcal
+    proteinG
+    carbohydratesG
+    fatG
+    fiberG
+    nutritionBasisG
+    isActive
+  }
+}`,
+        variables: {
+          input: {
+            foodCode: 'oats_rolled',
+            name: 'Rolled Oats',
+            category: 'grains',
+            caloriesKcal: 389,
+            proteinG: 16.9,
+            carbohydratesG: 66.3,
+            fatG: 6.9,
+            fiberG: 10.6,
+            nutritionBasisG: 100
+          }
+        }
+      },
+      {
+        name: 'updateFood',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Update a food item.',
+        payloadInfo: 'Required: <code>id</code> (UUID). Optional: nutrition & metadata fields, <code>isActive</code>.',
+        query: `mutation UpdateFood($input: UpdateFoodInput!) {
+  updateFood(input: $input) {
+    id
+    name
+    caloriesKcal
+    isActive
+  }
+}`,
+        variables: { input: { id: '<FOOD_UUID>', caloriesKcal: 385 } }
+      },
+      {
+        name: 'deleteFood',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Deactivate a food item.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation DeleteFood($id: ID!) {
+  deleteFood(id: $id) {
+    id
+    isActive
+  }
+}`,
+        variables: { id: '<FOOD_UUID>' }
+      },
+      {
+        name: 'foods',
+        type: 'query',
+        auth: 'auth',
+        description: 'Browse foods catalog with pagination.',
+        payloadInfo: 'Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query Foods($limit: Int! = 20, $offset: Int! = 0) {
+  foods(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      foodCode
+      name
+      category
+      caloriesKcal
+      proteinG
+      carbohydratesG
+      fatG
+      fiberG
+      nutritionBasisG
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'food',
+        type: 'query',
+        auth: 'auth',
+        description: 'Get a single food item by ID.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `query Food($id: ID!) {
+  food(id: $id) {
+    id
+    foodCode
+    name
+    description
+    caloriesKcal
+  }
+}`,
+        variables: { id: '<FOOD_UUID>' }
+      }
+    ]
+  },
+  {
+    id: 'food-likes',
+    title: '10. Food Likes & Dislikes',
+    subtitle: 'Per-food LIKE / DISLIKE preferences',
+    ops: [
+      {
+        name: 'setFoodLikeDislike',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Set or update a user LIKE/DISLIKE preference for a food.',
+        payloadInfo: 'Required: <code>foodId</code> (UUID), <code>preferenceType</code> (<code>LIKE</code> | <code>DISLIKE</code>). Optional: <code>notes</code>.',
+        query: `mutation SetFoodLikeDislike($input: SetFoodLikeDislikeInput!) {
+  setFoodLikeDislike(input: $input) {
+    id
+    userId
+    foodId
+    preferenceType
+    notes
+    createdAt
+    updatedAt
+  }
+}`,
+        variables: { input: { foodId: '<FOOD_UUID>', preferenceType: 'LIKE', notes: 'Great for breakfast' } }
+      },
+      {
+        name: 'myFoodLikesDislikes',
+        type: 'query',
+        auth: 'auth',
+        description: 'List food likes & dislikes for the authenticated user.',
+        payloadInfo: 'Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query MyFoodLikesDislikes($limit: Int! = 20, $offset: Int! = 0) {
+  myFoodLikesDislikes(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      foodId
+      preferenceType
+      notes
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'removeFoodLikeDislike',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Remove a food like/dislike entry.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation RemoveFoodLikeDislike($id: ID!) {
+  removeFoodLikeDislike(id: $id)
+}`,
+        variables: { id: '<LIKE_DISLIKE_UUID>' }
+      }
+    ]
+  },
+  {
+    id: 'assessment-questions',
+    title: '11. Assessment Questions & Options',
+    subtitle: 'Question bank & answer options',
+    ops: [
+      {
+        name: 'createAssessmentQuestion',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Create a new assessment question.',
+        payloadInfo: 'Required: <code>questionKey</code>, <code>questionText</code>, <code>questionType</code>, <code>category</code>. Optional: <code>description</code>, <code>isRequired</code>, <code>validationRules</code> (JSON string).',
+        query: `mutation CreateAssessmentQuestion($input: CreateAssessmentQuestionInput!) {
+  createAssessmentQuestion(input: $input) {
+    id
+    questionKey
+    questionText
+    questionType
+    category
+    isRequired
+    isActive
+  }
+}`,
+        variables: {
+          input: {
+            questionKey: 'daily_water_liters',
+            questionText: 'How many liters of water do you drink daily?',
+            questionType: 'number',
+            category: 'hydration',
+            isRequired: true
+          }
+        }
+      },
+      {
+        name: 'updateAssessmentQuestion',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Update an assessment question.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation UpdateAssessmentQuestion($input: UpdateAssessmentQuestionInput!) {
+  updateAssessmentQuestion(input: $input) {
+    id
+    questionText
+    isActive
+  }
+}`,
+        variables: { input: { id: '<QUESTION_UUID>', isRequired: false } }
+      },
+      {
+        name: 'deleteAssessmentQuestion',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Deactivate an assessment question.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation DeleteAssessmentQuestion($id: ID!) {
+  deleteAssessmentQuestion(id: $id) {
+    id
+    isActive
+  }
+}`,
+        variables: { id: '<QUESTION_UUID>' }
+      },
+      {
+        name: 'assessmentQuestions',
+        type: 'query',
+        auth: 'auth',
+        description: 'List assessment questions with their options.',
+        payloadInfo: 'Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query AssessmentQuestions($limit: Int! = 20, $offset: Int! = 0) {
+  assessmentQuestions(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      questionKey
+      questionText
+      questionType
+      category
+      options {
+        id
+        optionKey
+        optionLabel
+        displayOrder
+      }
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'assessmentQuestion',
+        type: 'query',
+        auth: 'auth',
+        description: 'Get a single assessment question by ID.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `query AssessmentQuestion($id: ID!) {
+  assessmentQuestion(id: $id) {
+    id
+    questionKey
+    questionText
+    options {
+      id
+      optionKey
+      optionLabel
+    }
+  }
+}`,
+        variables: { id: '<QUESTION_UUID>' }
+      },
+      {
+        name: 'createAssessmentQuestionOption',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Add an option to a question.',
+        payloadInfo: 'Required: <code>questionId</code> (UUID), <code>optionKey</code>, <code>optionLabel</code>. Optional: <code>displayOrder</code>.',
+        query: `mutation CreateAssessmentQuestionOption($input: CreateAssessmentQuestionOptionInput!) {
+  createAssessmentQuestionOption(input: $input) {
+    id
+    questionId
+    optionKey
+    optionLabel
+    displayOrder
+    isActive
+  }
+}`,
+        variables: {
+          input: {
+            questionId: '<QUESTION_UUID>',
+            optionKey: 'low',
+            optionLabel: 'Less than 1.5L',
+            displayOrder: 1
+          }
+        }
+      },
+      {
+        name: 'updateAssessmentQuestionOption',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Update a question option.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation UpdateAssessmentQuestionOption($input: UpdateAssessmentQuestionOptionInput!) {
+  updateAssessmentQuestionOption(input: $input) {
+    id
+    optionLabel
+    displayOrder
+  }
+}`,
+        variables: { input: { id: '<OPTION_UUID>', optionLabel: 'Under 1.5 Liters' } }
+      },
+      {
+        name: 'deleteAssessmentQuestionOption',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Deactivate a question option.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation DeleteAssessmentQuestionOption($id: ID!) {
+  deleteAssessmentQuestionOption(id: $id) {
+    id
+    isActive
+  }
+}`,
+        variables: { id: '<OPTION_UUID>' }
+      }
+    ]
+  },
+  {
+    id: 'assessment-templates',
+    title: '12. Assessment Templates',
+    subtitle: 'Templates & template-question mapping',
+    ops: [
+      {
+        name: 'createAssessmentTemplate',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Create an assessment template.',
+        payloadInfo: 'Required: <code>code</code>, <code>name</code>. Optional: <code>description</code>, <code>version</code>.',
+        query: `mutation CreateAssessmentTemplate($input: CreateAssessmentTemplateInput!) {
+  createAssessmentTemplate(input: $input) {
+    id
+    code
+    name
+    description
+    version
+    status
+  }
+}`,
+        variables: {
+          input: {
+            code: 'onboarding_v1',
+            name: 'Initial Nutrition Assessment',
+            description: 'Baseline diet and lifestyle questionnaire',
+            version: 1
+          }
+        }
+      },
+      {
+        name: 'updateAssessmentTemplate',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Update an assessment template (e.g., publish status).',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation UpdateAssessmentTemplate($input: UpdateAssessmentTemplateInput!) {
+  updateAssessmentTemplate(input: $input) {
+    id
+    status
+    version
+  }
+}`,
+        variables: { input: { id: '<TEMPLATE_UUID>', status: 'published' } }
+      },
+      {
+        name: 'assessmentTemplates',
+        type: 'query',
+        auth: 'auth',
+        description: 'List assessment templates.',
+        payloadInfo: 'Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query AssessmentTemplates($limit: Int! = 20, $offset: Int! = 0) {
+  assessmentTemplates(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      code
+      name
+      version
+      status
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'assessmentTemplate',
+        type: 'query',
+        auth: 'auth',
+        description: 'Get a single assessment template with ordered questions.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `query AssessmentTemplate($id: ID!) {
+  assessmentTemplate(id: $id) {
+    id
+    code
+    name
+    status
+    questions {
+      id
+      displayOrder
+      sectionKey
+      question {
+        id
+        questionKey
+        questionText
+      }
+    }
+  }
+}`,
+        variables: { id: '<TEMPLATE_UUID>' }
+      },
+      {
+        name: 'addTemplateQuestion',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Link a question to an assessment template.',
+        payloadInfo: 'Required: <code>templateId</code> (UUID), <code>questionId</code> (UUID). Optional: <code>displayOrder</code>, <code>isRequired</code>, <code>sectionKey</code>, <code>conditionalRules</code>.',
+        query: `mutation AddTemplateQuestion($input: AddTemplateQuestionInput!) {
+  addTemplateQuestion(input: $input) {
+    id
+    templateId
+    questionId
+    displayOrder
+    isRequired
+    sectionKey
+  }
+}`,
+        variables: {
+          input: {
+            templateId: '<TEMPLATE_UUID>',
+            questionId: '<QUESTION_UUID>',
+            displayOrder: 1,
+            sectionKey: 'lifestyle'
+          }
+        }
+      },
+      {
+        name: 'updateTemplateQuestion',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Update template question order or section.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation UpdateTemplateQuestion($input: UpdateTemplateQuestionInput!) {
+  updateTemplateQuestion(input: $input) {
+    id
+    displayOrder
+    sectionKey
+  }
+}`,
+        variables: { input: { id: '<TEMPLATE_QUESTION_UUID>', displayOrder: 2 } }
+      },
+      {
+        name: 'removeTemplateQuestion',
+        type: 'mutation',
+        auth: 'dietitian',
+        description: 'Admin: Unlink a question from a template.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation RemoveTemplateQuestion($id: ID!) {
+  removeTemplateQuestion(id: $id)
+}`,
+        variables: { id: '<TEMPLATE_QUESTION_UUID>' }
+      }
+    ]
+  },
+  {
+    id: 'user-assessments',
+    title: '13. User Assessments',
+    subtitle: 'Start, answer & complete user assessments',
+    ops: [
+      {
+        name: 'startAssessment',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Start a new assessment session from a template.',
+        payloadInfo: 'Required: <code>templateId</code> (UUID).',
+        query: `mutation StartAssessment($input: StartAssessmentInput!) {
+  startAssessment(input: $input) {
+    id
+    userId
+    templateId
+    status
+    startedAt
+  }
+}`,
+        variables: { input: { templateId: '<TEMPLATE_UUID>' } }
+      },
+      {
+        name: 'saveAssessmentAnswers',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Save or update answers for an in-progress assessment.',
+        payloadInfo: 'Required: <code>assessmentId</code> (UUID), <code>answers</code> array of <code>{ questionId, answerText | answerNumber | answerBoolean | answerDate | answerJson }</code>.',
+        query: `mutation SaveAssessmentAnswers($input: SaveAssessmentAnswersInput!) {
+  saveAssessmentAnswers(input: $input) {
+    id
+    status
+    answers {
+      id
+      questionId
+      answerText
+      answerNumber
+      answerBoolean
+      answerDate
+      answerJson
+    }
+  }
+}`,
+        variables: {
+          input: {
+            assessmentId: '<USER_ASSESSMENT_UUID>',
+            answers: [{ questionId: '<QUESTION_UUID>', answerNumber: 2.5 }]
+          }
+        }
+      },
+      {
+        name: 'completeAssessment',
+        type: 'mutation',
+        auth: 'auth',
+        description: 'Mark a user assessment as completed.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `mutation CompleteAssessment($id: ID!) {
+  completeAssessment(id: $id) {
+    id
+    status
+    completedAt
+  }
+}`,
+        variables: { id: '<USER_ASSESSMENT_UUID>' }
+      },
+      {
+        name: 'myAssessments',
+        type: 'query',
+        auth: 'auth',
+        description: 'List assessments for the authenticated user.',
+        payloadInfo: 'Optional: <code>limit</code>, <code>offset</code>.',
+        query: `query MyAssessments($limit: Int! = 20, $offset: Int! = 0) {
+  myAssessments(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      templateId
+      status
+      startedAt
+      completedAt
+      template {
+        code
+        name
+      }
+    }
+  }
+}`,
+        variables: { limit: 20, offset: 0 }
+      },
+      {
+        name: 'myAssessment',
+        type: 'query',
+        auth: 'auth',
+        description: 'Get a single user assessment with all saved answers.',
+        payloadInfo: 'Required: <code>id</code> (UUID).',
+        query: `query MyAssessment($id: ID!) {
+  myAssessment(id: $id) {
+    id
+    status
+    startedAt
+    completedAt
+    answers {
+      questionId
+      answerText
+      answerNumber
+      answerBoolean
+      answerDate
+      answerJson
+    }
+  }
+}`,
+        variables: { id: '<USER_ASSESSMENT_UUID>' }
+      }
+    ]
+  }
+];
+
+const endpointInput = document.getElementById('endpointInput');
+const tokenInput = document.getElementById('tokenInput');
+const toggleTokenBtn = document.getElementById('toggleTokenBtn');
+const clearTokenBtn = document.getElementById('clearTokenBtn');
+const refreshNowBtn = document.getElementById('refreshNowBtn');
+const profileSelect = document.getElementById('profileSelect');
+const saveProfileBtn = document.getElementById('saveProfileBtn');
+const deleteProfileBtn = document.getElementById('deleteProfileBtn');
+const sessionBadge = document.getElementById('sessionBadge');
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const searchInput = document.getElementById('searchInput');
+const filterRow = document.getElementById('filterRow');
+const sidebarNav = document.getElementById('sidebarNav');
+const mainContent = document.getElementById('mainContent');
+
+const STORAGE_KEYS = {
+  endpoint: 'sattva_gql_endpoint',
+  accessToken: 'sattva_gql_token',
+  refreshToken: 'sattva_gql_refresh_token',
+  accessExpiry: 'sattva_gql_token_expiry',
+  refreshExpiry: 'sattva_gql_refresh_expiry',
+  profiles: 'sattva_gql_profiles',
+  activeProfile: 'sattva_gql_active_profile',
+  theme: 'sattva_gql_theme',
+};
+
+let activeFilter = 'all';
+let activeModule = 'all';
+let refreshInFlight = null;
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  themeToggleBtn.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+  localStorage.setItem(STORAGE_KEYS.theme, theme);
+}
+
+applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'light');
+
+themeToggleBtn.addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+});
+
+function decodeJwtPayload(token) {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(base64));
+  } catch {
+    return null;
+  }
+}
+
+function decodeJwtExpMs(token) {
+  const json = decodeJwtPayload(token);
+  return json && typeof json.exp === 'number' ? json.exp * 1000 : null;
+}
+
+function loadProfiles() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.profiles);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveProfiles(profiles) {
+  localStorage.setItem(STORAGE_KEYS.profiles, JSON.stringify(profiles));
+}
+
+function renderProfileSelect() {
+  const profiles = loadProfiles();
+  const activeId = localStorage.getItem(STORAGE_KEYS.activeProfile) || '';
+  const hasActive = profiles.some((p) => p.id === activeId);
+  if (activeId && !hasActive) {
+    localStorage.removeItem(STORAGE_KEYS.activeProfile);
+  }
+
+  profileSelect.innerHTML =
+    `<option value="">Active Session (Unsaved)</option>` +
+    profiles
+      .map(
+        (p) =>
+          `<option value="${escapeHtml(p.id)}" ${p.id === activeId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`,
+      )
+      .join('');
+
+  deleteProfileBtn.style.display = hasActive ? 'inline-block' : 'none';
+}
+
+function switchProfile(profileId) {
+  if (!profileId) {
+    localStorage.removeItem(STORAGE_KEYS.activeProfile);
+    renderProfileSelect();
+    return;
+  }
+  const profiles = loadProfiles();
+  const profile = profiles.find((p) => p.id === profileId);
+  if (!profile) return;
+
+  localStorage.setItem(STORAGE_KEYS.activeProfile, profile.id);
+  tokenInput.value = profile.accessToken || '';
+  if (profile.accessToken) {
+    localStorage.setItem(STORAGE_KEYS.accessToken, profile.accessToken);
+  } else {
+    localStorage.removeItem(STORAGE_KEYS.accessToken);
+  }
+  if (profile.accessTokenExpiry) {
+    localStorage.setItem(STORAGE_KEYS.accessExpiry, profile.accessTokenExpiry);
+  } else {
+    localStorage.removeItem(STORAGE_KEYS.accessExpiry);
+  }
+  if (profile.refreshToken) {
+    localStorage.setItem(STORAGE_KEYS.refreshToken, profile.refreshToken);
+  } else {
+    localStorage.removeItem(STORAGE_KEYS.refreshToken);
+  }
+  if (profile.refreshTokenExpiry) {
+    localStorage.setItem(STORAGE_KEYS.refreshExpiry, profile.refreshTokenExpiry);
+  } else {
+    localStorage.removeItem(STORAGE_KEYS.refreshExpiry);
+  }
+  renderProfileSelect();
+  updateSessionBadge();
+}
+
+function getAccessExpiryMs() {
+  const stored = localStorage.getItem(STORAGE_KEYS.accessExpiry);
+  if (stored) {
+    const ms = Date.parse(stored);
+    if (!Number.isNaN(ms)) return ms;
+  }
+  const token = tokenInput.value.trim();
+  return token ? decodeJwtExpMs(token) : null;
+}
+
+function getRefreshExpiryMs() {
+  const stored = localStorage.getItem(STORAGE_KEYS.refreshExpiry);
+  if (stored) {
+    const ms = Date.parse(stored);
+    if (!Number.isNaN(ms)) return ms;
+  }
+  const rt = localStorage.getItem(STORAGE_KEYS.refreshToken);
+  return rt ? decodeJwtExpMs(rt) : null;
+}
+
+function isExpiringSoon(expiryMs, bufferMs = 30000) {
+  return typeof expiryMs === 'number' && Date.now() >= expiryMs - bufferMs;
+}
+
+function saveAuthSession(payload) {
+  if (!payload?.accessToken) return;
+  tokenInput.value = payload.accessToken;
+  localStorage.setItem(STORAGE_KEYS.accessToken, payload.accessToken);
+  if (payload.accessTokenExpiry) {
+    localStorage.setItem(STORAGE_KEYS.accessExpiry, String(payload.accessTokenExpiry));
+  } else {
+    const expMs = decodeJwtExpMs(payload.accessToken);
+    if (expMs) localStorage.setItem(STORAGE_KEYS.accessExpiry, new Date(expMs).toISOString());
+  }
+  if (payload.refreshToken) {
+    localStorage.setItem(STORAGE_KEYS.refreshToken, payload.refreshToken);
+  }
+  if (payload.refreshTokenExpiry) {
+    localStorage.setItem(STORAGE_KEYS.refreshExpiry, String(payload.refreshTokenExpiry));
+  }
+
+  // Keep the currently selected saved profile in sync when tokens rotate/refresh
+  const activeProfileId = localStorage.getItem(STORAGE_KEYS.activeProfile);
+  if (activeProfileId) {
+    const profiles = loadProfiles();
+    const idx = profiles.findIndex((p) => p.id === activeProfileId);
+    if (idx !== -1) {
+      profiles[idx] = {
+        ...profiles[idx],
+        accessToken: localStorage.getItem(STORAGE_KEYS.accessToken) || '',
+        accessTokenExpiry: localStorage.getItem(STORAGE_KEYS.accessExpiry) || '',
+        refreshToken: localStorage.getItem(STORAGE_KEYS.refreshToken) || '',
+        refreshTokenExpiry: localStorage.getItem(STORAGE_KEYS.refreshExpiry) || '',
+      };
+      saveProfiles(profiles);
+    }
+  }
+
+  updateSessionBadge();
+}
+
+function clearAuthSession() {
+  tokenInput.value = '';
+  localStorage.removeItem(STORAGE_KEYS.accessToken);
+  localStorage.removeItem(STORAGE_KEYS.refreshToken);
+  localStorage.removeItem(STORAGE_KEYS.accessExpiry);
+  localStorage.removeItem(STORAGE_KEYS.refreshExpiry);
+  updateSessionBadge();
+}
+
+function updateSessionBadge() {
+  const accessToken = tokenInput.value.trim();
+  const refreshToken = localStorage.getItem(STORAGE_KEYS.refreshToken);
+  const accessExp = getAccessExpiryMs();
+  const refreshExp = getRefreshExpiryMs();
+  const hasValidRefresh = Boolean(refreshToken) && !isExpiringSoon(refreshExp, 5000);
+
+  refreshNowBtn.style.display = hasValidRefresh ? 'inline-block' : 'none';
+
+  if (!accessToken && !hasValidRefresh) {
+    sessionBadge.className = 'badge';
+    sessionBadge.style.background = '#393939';
+    sessionBadge.style.color = '#c6c6c6';
+    sessionBadge.textContent = 'No Token';
+    return;
+  }
+
+  sessionBadge.style.background = '';
+  sessionBadge.style.color = '';
+
+  if (accessToken && (!accessExp || !isExpiringSoon(accessExp, 30000))) {
+    const minsLeft = accessExp ? Math.max(1, Math.ceil((accessExp - Date.now()) / 60000)) : null;
+    sessionBadge.className = 'badge badge-public';
+    sessionBadge.textContent = minsLeft ? `Valid • ${minsLeft}m` : 'Token Set';
+    return;
+  }
+
+  if (hasValidRefresh) {
+    sessionBadge.className = 'badge badge-auth';
+    sessionBadge.textContent = 'Auto-Refresh Ready';
+    return;
+  }
+
+  sessionBadge.className = 'badge badge-admin';
+  sessionBadge.textContent = 'Session Expired';
+}
+
+async function refreshAccessToken() {
+  if (refreshInFlight) return refreshInFlight;
+
+  const rt = localStorage.getItem(STORAGE_KEYS.refreshToken);
+  if (!rt || isExpiringSoon(getRefreshExpiryMs(), 5000)) {
+    return null;
+  }
+
+  refreshInFlight = (async () => {
+    try {
+      const res = await fetch(endpointInput.value.trim(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: `mutation RefreshToken($input: RefreshTokenInput!) {
+  refreshToken(input: $input) {
+    tokenType
+    accessToken
+    accessTokenExpiry
+    refreshToken
+    refreshTokenExpiry
+    user {
+      id
+      phoneCountryCode
+      phoneNumber
+      status
+    }
+  }
+}`,
+          variables: { input: { refreshToken: rt } },
+        }),
+      });
+      const json = await res.json();
+      const payload = json?.data?.refreshToken;
+      if (res.ok && payload?.accessToken) {
+        saveAuthSession(payload);
+        return payload.accessToken;
+      }
+      clearAuthSession();
+      return null;
+    } catch {
+      return null;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+
+  return refreshInFlight;
+}
+
+endpointInput.value = localStorage.getItem(STORAGE_KEYS.endpoint) || 'http://localhost:3000/graphql';
+tokenInput.value = localStorage.getItem(STORAGE_KEYS.accessToken) || '';
+renderProfileSelect();
+updateSessionBadge();
+setInterval(updateSessionBadge, 15000);
+
+profileSelect.addEventListener('change', () => {
+  switchProfile(profileSelect.value);
+});
+
+saveProfileBtn.addEventListener('click', () => {
+  const accessToken = tokenInput.value.trim();
+  const refreshToken = localStorage.getItem(STORAGE_KEYS.refreshToken) || '';
+  if (!accessToken && !refreshToken) {
+    alert('Authenticate or paste a Bearer token first before saving a profile.');
+    return;
+  }
+
+  const jwt = accessToken ? decodeJwtPayload(accessToken) : null;
+  const defaultName = jwt?.role
+    ? `${jwt.role}${jwt.phoneNumber ? ` (${jwt.phoneCountryCode || ''}${jwt.phoneNumber})` : ''}`
+    : 'Test Profile';
+
+  const name = prompt('Enter a profile name (e.g. User, Dietitian, Admin):', defaultName);
+  if (!name || !name.trim()) return;
+
+  const trimmedName = name.trim();
+  const profiles = loadProfiles();
+  const existingIdx = profiles.findIndex(
+    (p) => p.name.toLowerCase() === trimmedName.toLowerCase(),
+  );
+
+  const profileObj = {
+    id: existingIdx !== -1 ? profiles[existingIdx].id : `prof_${Date.now()}`,
+    name: trimmedName,
+    accessToken,
+    accessTokenExpiry: localStorage.getItem(STORAGE_KEYS.accessExpiry) || '',
+    refreshToken,
+    refreshTokenExpiry: localStorage.getItem(STORAGE_KEYS.refreshExpiry) || '',
+  };
+
+  if (existingIdx !== -1) {
+    profiles[existingIdx] = profileObj;
+  } else {
+    profiles.push(profileObj);
+  }
+
+  saveProfiles(profiles);
+  localStorage.setItem(STORAGE_KEYS.activeProfile, profileObj.id);
+  renderProfileSelect();
+});
+
+deleteProfileBtn.addEventListener('click', () => {
+  const activeId = localStorage.getItem(STORAGE_KEYS.activeProfile);
+  if (!activeId) return;
+  const profiles = loadProfiles().filter((p) => p.id !== activeId);
+  saveProfiles(profiles);
+  localStorage.removeItem(STORAGE_KEYS.activeProfile);
+  renderProfileSelect();
+});
+
+endpointInput.addEventListener('input', () => {
+  localStorage.setItem(STORAGE_KEYS.endpoint, endpointInput.value.trim());
+});
+
+tokenInput.addEventListener('input', () => {
+  const val = tokenInput.value.trim();
+  if (val) {
+    localStorage.setItem(STORAGE_KEYS.accessToken, val);
+    const expMs = decodeJwtExpMs(val);
+    if (expMs) localStorage.setItem(STORAGE_KEYS.accessExpiry, new Date(expMs).toISOString());
+  } else {
+    localStorage.removeItem(STORAGE_KEYS.accessToken);
+    localStorage.removeItem(STORAGE_KEYS.accessExpiry);
+  }
+  updateSessionBadge();
+});
+
+refreshNowBtn.addEventListener('click', async () => {
+  refreshNowBtn.disabled = true;
+  refreshNowBtn.textContent = 'Refreshing...';
+  const newToken = await refreshAccessToken();
+  refreshNowBtn.disabled = false;
+  refreshNowBtn.textContent = newToken ? 'Refreshed!' : 'Failed';
+  setTimeout(() => { refreshNowBtn.textContent = 'Refresh'; }, 1500);
+});
+
+toggleTokenBtn.addEventListener('click', () => {
+  const isPass = tokenInput.type === 'password';
+  tokenInput.type = isPass ? 'text' : 'password';
+  toggleTokenBtn.textContent = isPass ? 'Hide' : 'Show';
+});
+
+clearTokenBtn.addEventListener('click', clearAuthSession);
+
+filterRow.addEventListener('click', (e) => {
+  const btn = e.target.closest('.filter-pill');
+  if (!btn) return;
+  activeFilter = btn.dataset.filter;
+  filterRow.querySelectorAll('.filter-pill').forEach((b) => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+});
+
+searchInput.addEventListener('input', render);
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function matchesFilter(op) {
+  if (activeFilter === 'query' && op.type !== 'query') return false;
+  if (activeFilter === 'mutation' && op.type !== 'mutation') return false;
+  if (activeFilter === 'public' && op.auth !== 'public') return false;
+  if (activeFilter === 'auth' && op.auth !== 'auth') return false;
+  if (activeFilter === 'dietitian' && op.auth !== 'dietitian') return false;
+  if (activeFilter === 'admin' && op.auth !== 'admin' && op.auth !== 'dietitian') return false;
+
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) return true;
+  return (
+    op.name.toLowerCase().includes(q) ||
+    op.description.toLowerCase().includes(q) ||
+    op.payloadInfo.toLowerCase().includes(q) ||
+    op.query.toLowerCase().includes(q)
+  );
+}
+
+function authBadge(auth) {
+  if (auth === 'public') return '<span class="badge badge-public">Public</span>';
+  if (auth === 'dietitian') return '<span class="badge badge-dietitian">Dietitian / Admin</span>';
+  if (auth === 'admin') return '<span class="badge badge-admin">Admin</span>';
+  return '<span class="badge badge-auth">Bearer Auth</span>';
+}
+
+function render() {
+  let navHtml = '';
+  let sectionsHtml = '';
+  let totalVisibleOps = 0;
+
+  const moduleCards = [];
+  let allFilteredCount = 0;
+
+  for (const section of API_SECTIONS) {
+    const filteredOps = section.ops.filter(matchesFilter);
+    if (filteredOps.length === 0) continue;
+    allFilteredCount += filteredOps.length;
+    moduleCards.push({ section, filteredOps });
+
+    navHtml += `<div class="nav-group">
+      <div class="nav-group-title" data-select-module="${section.id}" style="cursor:pointer" title="Filter to this module"><span>${escapeHtml(section.title)}</span><span>${filteredOps.length}</span></div>
+      ${filteredOps.map((op) => `
+        <a class="nav-item" href="#op-${op.name}" data-nav-module="${section.id}">
+          <span class="nav-op-name">${escapeHtml(op.name)}</span>
+          <span class="badge ${op.type === 'query' ? 'badge-query' : 'badge-mutation'}">${op.type === 'query' ? 'Q' : 'M'}</span>
+        </a>
+      `).join('')}
+    </div>`;
+
+    if (activeModule !== 'all' && activeModule !== section.id) continue;
+    totalVisibleOps += filteredOps.length;
+
+    sectionsHtml += `<section class="section-header" id="sec-${section.id}">
+      <h2>${escapeHtml(section.title)}</h2>
+      <span>${escapeHtml(section.subtitle)}</span>
+    </section>`;
+
+    for (const op of filteredOps) {
+      const varsJson = JSON.stringify(op.variables, null, 2);
+      sectionsHtml += `
+        <article class="card" id="op-${op.name}">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="badge ${op.type === 'query' ? 'badge-query' : 'badge-mutation'}">${op.type}</span>
+              <span class="op-title">${escapeHtml(op.name)}</span>
+              ${authBadge(op.auth)}
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="desc">${escapeHtml(op.description)}</p>
+            <div class="payload-meta"><strong>Payload:</strong> ${op.payloadInfo}</div>
+            <div class="grid-2">
+              <div class="pane">
+                <div class="pane-head">
+                  <span>GraphQL Operation</span>
+                  <button class="btn btn-sm" type="button" data-copy-query="${op.name}">Copy Query</button>
+                </div>
+                <pre id="query-${op.name}">${escapeHtml(op.query)}</pre>
+              </div>
+              <div class="pane">
+                <div class="pane-head">
+                  <span>Variables (JSON)</span>
+                  <button class="btn btn-sm" type="button" data-copy-vars="${op.name}">Copy JSON</button>
+                </div>
+                <textarea class="var-editor" id="vars-${op.name}" spellcheck="false">${escapeHtml(varsJson)}</textarea>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button" data-run-op="${op.name}">Run Live Request</button>
+              ${op.canSaveToken ? `<button class="btn" type="button" id="save-token-${op.name}" style="display:none">Use Returned accessToken</button>` : ''}
+            </div>
+            <div class="response-box" id="resp-box-${op.name}">
+              <div class="response-status" id="resp-status-${op.name}"></div>
+              <pre id="resp-body-${op.name}"></pre>
+            </div>
+          </div>
+        </article>`;
+    }
+  }
+
+  if (activeModule !== 'all' && !moduleCards.some((m) => m.section.id === activeModule)) {
+    activeModule = 'all';
+    return render();
+  }
+
+  const moduleGridHtml = moduleCards.length ? `
+    <div class="module-overview-header">
+      <h2>Modules (${moduleCards.length})</h2>
+      ${activeModule !== 'all' ? '<button class="btn btn-sm" type="button" data-select-module="all">Show All Modules</button>' : ''}
+    </div>
+    <div class="module-grid">
+      <button class="module-card ${activeModule === 'all' ? 'active' : ''}" type="button" data-select-module="all">
+        <div class="module-card-top">
+          <span class="module-card-title">All Modules</span>
+          <span class="module-card-count">${allFilteredCount}</span>
+        </div>
+        <span class="module-card-sub">View every matching endpoint across all modules</span>
+      </button>
+      ${moduleCards.map(({ section, filteredOps }) => `
+        <button class="module-card ${activeModule === section.id ? 'active' : ''}" type="button" data-select-module="${section.id}">
+          <div class="module-card-top">
+            <span class="module-card-title">${escapeHtml(section.title)}</span>
+            <span class="module-card-count">${filteredOps.length}</span>
+          </div>
+          <span class="module-card-sub">${escapeHtml(section.subtitle)}</span>
+        </button>
+      `).join('')}
+    </div>` : '';
+
+  sidebarNav.innerHTML = navHtml || '<div style="color:var(--text-muted);font-size:12px;">No matching operations.</div>';
+  mainContent.innerHTML = totalVisibleOps
+    ? moduleGridHtml + sectionsHtml
+    : '<div class="empty-state">No GraphQL operations match your search/filter.</div>';
+}
+
+sidebarNav.addEventListener('click', (e) => {
+  const modBtn = e.target.closest('[data-select-module]');
+  if (modBtn) {
+    activeModule = modBtn.dataset.selectModule;
+    render();
+    return;
+  }
+  const navLink = e.target.closest('[data-nav-module]');
+  if (navLink && activeModule !== 'all' && activeModule !== navLink.dataset.navModule) {
+    activeModule = navLink.dataset.navModule;
+    render();
+  }
+});
+
+mainContent.addEventListener('click', async (e) => {
+  const modTrigger = e.target.closest('[data-select-module]');
+  if (modTrigger) {
+    activeModule = modTrigger.dataset.selectModule;
+    render();
+    return;
+  }
+  const copyQueryName = e.target.dataset.copyQuery;
+  if (copyQueryName) {
+    const text = document.getElementById(`query-${copyQueryName}`).textContent;
+    await navigator.clipboard.writeText(text);
+    e.target.textContent = 'Copied!';
+    setTimeout(() => { e.target.textContent = 'Copy Query'; }, 1200);
+    return;
+  }
+
+  const copyVarsName = e.target.dataset.copyVars;
+  if (copyVarsName) {
+    const text = document.getElementById(`vars-${copyVarsName}`).value;
+    await navigator.clipboard.writeText(text);
+    e.target.textContent = 'Copied!';
+    setTimeout(() => { e.target.textContent = 'Copy JSON'; }, 1200);
+    return;
+  }
+
+  const runOpName = e.target.dataset.runOp;
+  if (runOpName) {
+    await executeOperation(runOpName, e.target);
+  }
+});
+
+function findOperationMeta(opName) {
+  for (const section of API_SECTIONS) {
+    const found = section.ops.find((op) => op.name === opName);
+    if (found) return found;
+  }
+  return null;
+}
+
+async function sendGraphQLRequest(query, variables, token) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) {
+    headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+  }
+  const res = await fetch(endpointInput.value.trim(), {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ query, variables }),
+  });
+  const json = await res.json();
+  return { res, json };
+}
+
+async function executeOperation(opName, btn) {
+  const opMeta = findOperationMeta(opName);
+  const query = document.getElementById(`query-${opName}`).textContent;
+  const varsRaw = document.getElementById(`vars-${opName}`).value.trim();
+  const respBox = document.getElementById(`resp-box-${opName}`);
+  const respStatus = document.getElementById(`resp-status-${opName}`);
+  const respBody = document.getElementById(`resp-body-${opName}`);
+  const saveTokenBtn = document.getElementById(`save-token-${opName}`);
+
+  let variables = {};
+  if (varsRaw) {
+    try {
+      variables = JSON.parse(varsRaw);
+    } catch (err) {
+      respBox.classList.add('visible');
+      respStatus.innerHTML = '<span class="status-err">Invalid JSON in Variables</span>';
+      respBody.textContent = err.message;
+      return;
+    }
+  }
+
+  const startedAt = performance.now();
+  btn.disabled = true;
+  btn.textContent = 'Running...';
+
+  try {
+    let token = tokenInput.value.trim();
+    const needsAuth = opMeta && opMeta.auth !== 'public';
+
+    // Proactive auto-refresh if accessToken is missing or expiring within 30s
+    if (needsAuth && (!token || isExpiringSoon(getAccessExpiryMs(), 30000))) {
+      const refreshed = await refreshAccessToken();
+      if (refreshed) token = refreshed;
+    }
+
+    let { res, json } = await sendGraphQLRequest(query, variables, token);
+
+    // Reactive retry once on UNAUTHENTICATED using stored refreshToken
+    const isUnauthenticated =
+      Array.isArray(json.errors) &&
+      json.errors.some((err) => err?.extensions?.code === 'UNAUTHENTICATED');
+
+    if (needsAuth && isUnauthenticated) {
+      const refreshed = await refreshAccessToken();
+      if (refreshed) {
+        ({ res, json } = await sendGraphQLRequest(query, variables, refreshed));
+      }
+    }
+
+    const elapsed = Math.round(performance.now() - startedAt);
+    const hasErrors = Array.isArray(json.errors) && json.errors.length > 0;
+
+    respBox.classList.add('visible');
+    respStatus.innerHTML = `<span class="${res.ok && !hasErrors ? 'status-ok' : 'status-err'}">HTTP ${res.status} • ${hasErrors ? 'GraphQL Error' : 'OK'}</span><span>${elapsed} ms</span>`;
+    respBody.textContent = JSON.stringify(json, null, 2);
+
+    const payload = json?.data?.[opName];
+    if (payload?.accessToken) {
+      saveAuthSession(payload);
+      if (saveTokenBtn) {
+        saveTokenBtn.style.display = 'inline-block';
+        saveTokenBtn.textContent = 'Session Auto-Saved ✓';
+        saveTokenBtn.onclick = () => {
+          saveAuthSession(payload);
+          saveTokenBtn.textContent = 'Token Saved!';
+          setTimeout(() => { saveTokenBtn.textContent = 'Session Auto-Saved ✓'; }, 1500);
+        };
+      }
+    }
+  } catch (err) {
+    respBox.classList.add('visible');
+    respStatus.innerHTML = '<span class="status-err">Network / CORS Error</span>';
+    respBody.textContent = `${err.message}\n\nMake sure the backend server is running at ${endpointInput.value.trim()}`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Run Live Request';
+  }
+}
+
+render();
+</script>
+</body>
+</html>

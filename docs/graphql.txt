@@ -1,14 +1,6 @@
-Ran list all files in src
-Analyzed app.module.ts:L1-136
-Analyzed schema.gql:L1-512
-Analyzed consents.resolver.ts:L1-67
-Analyzed devices.resolver.ts:L1-79
-Analyzed health-conditions.resolver.ts:L1-157
-Analyzed diet-preferences.resolver.ts:L1-66
-Analyzed auth.service.ts:L50-120
-Analyzed auth.service.ts:L215-280
+# Sattva Master Backend — GraphQL API Documentation
 
-Here is a complete **Step-by-Step GraphQL Testing Guide** based on the current codebase (`src/app.module.ts`, `src/schema.gql`, and `src/modules/`).
+This guide covers all GraphQL queries and mutations exposed by `src/schema.gql` (`sattvamasterbackend`).
 
 ---
 
@@ -16,13 +8,14 @@ Here is a complete **Step-by-Step GraphQL Testing Guide** based on the current c
 
 - **GraphQL Endpoint:** `POST http://localhost:3000/graphql` (Apollo Sandbox available in non-production)
 - **Health Check:** `GET http://localhost:3000/health`
-- **Authentication:** All operations **except** the 4 OTP auth mutations require the HTTP header:
+- **Authentication:** All operations **except** the 5 public auth mutations (`requestRegistrationOtp`, `verifyRegistrationOtp`, `requestLoginOtp`, `verifyLoginOtp`, `refreshToken`) require the HTTP header:
   ```json
   {
     "Authorization": "Bearer <accessToken>"
   }
   ```
-- **Dev OTP Tip:** In non-production (`NODE_ENV !== 'production'`), [auth.service.ts](file:///d:/graphql/Sattva-graphql-backend/src/modules/auth/auth.service.ts#L265-L269) logs the generated 6-digit OTP to the server console (`[DEV OTP] REGISTRATION OTP for +919876543210: 123456`).
+- **Roles (`UserRole`):** `USER` (self-service), `DIETITIAN` (client read + foods/assessments/dietitian measurements + `USER`), and `ADMIN` (full access including user/role lifecycle & measurement/health catalogs).
+- **Dev OTP Tip:** In non-production (`NODE_ENV !== 'production'`), `AuthService` logs the generated 6-digit OTP to the server console (`[DEV OTP] REGISTRATION OTP for +919876543210: 123456`).
 
 ---
 
@@ -50,12 +43,114 @@ mutation RequestRegistrationOtp($input: RequestRegistrationOtpInput!) {
   }
 }
 ```
-> Copy the 6-digit OTP printed in your server logs.
 
 ### 1.2 Verify Registration OTP (Public)
 ```graphql
 mutation VerifyRegistrationOtp($input: VerifyRegistrationOtpInput!) {
   verifyRegistrationOtp(input: $input) {
+    tokenType
+    accessToken
+    accessTokenExpiry
+    refreshToken
+    refreshTokenExpiry
+    user {
+      id
+      phoneCountryCode
+      phoneNumber
+      status
+      phoneVerifiedAt
+    }
+  }
+}
+```
+**Variables:**
+```json
+{
+  "input": {
+    "phoneCountryCode": "+91",
+    "phoneNumber": "9876543210",
+    "otp": "123456"
+  }
+}
+```
+
+### 1.3 Request & Verify Login OTP (Public)
+```graphql
+mutation RequestLoginOtp($input: RequestLoginOtpInput!) {
+  requestLoginOtp(input: $input) {
+    success
+    message
+    otpId
+    purpose
+    expiresAt
+    resendAvailableAt
+  }
+}
+```
+```graphql
+mutation VerifyLoginOtp($input: VerifyLoginOtpInput!) {
+  verifyLoginOtp(input: $input) {
+    tokenType
+    accessToken
+    accessTokenExpiry
+    refreshToken
+    refreshTokenExpiry
+    user {
+      id
+      phoneCountryCode
+      phoneNumber
+      status
+      lastLoginAt
+    }
+  }
+}
+```
+
+### 1.4 Phone Change OTP (Authenticated)
+```graphql
+mutation RequestPhoneChangeOtp($input: RequestPhoneChangeOtpInput!) {
+  requestPhoneChangeOtp(input: $input) {
+    success
+    message
+    otpId
+    purpose
+    expiresAt
+    resendAvailableAt
+  }
+}
+```
+```graphql
+mutation VerifyPhoneChangeOtp($input: VerifyPhoneChangeOtpInput!) {
+  verifyPhoneChangeOtp(input: $input) {
+    tokenType
+    accessToken
+    accessTokenExpiry
+    refreshToken
+    refreshTokenExpiry
+    user {
+      id
+      phoneCountryCode
+      phoneNumber
+      phoneVerifiedAt
+    }
+  }
+}
+```
+**Variables:**
+```json
+{
+  "input": {
+    "phoneCountryCode": "+91",
+    "phoneNumber": "9988776655",
+    "otp": "123456"
+  }
+}
+```
+
+### 1.5 Refresh Access Token (Public)
+```graphql
+mutation RefreshToken($input: RefreshTokenInput!) {
+  refreshToken(input: $input) {
     tokenType
     accessToken
     accessTokenExpiry
@@ -74,55 +169,14 @@ mutation VerifyRegistrationOtp($input: VerifyRegistrationOtpInput!) {
 ```json
 {
   "input": {
-    "phoneCountryCode": "+91",
-    "phoneNumber": "9876543210",
-    "otp": "123456"
-  }
-}
-```
-> Copy `accessToken` and set `Authorization: Bearer <accessToken>` in your GraphQL client headers for all subsequent steps.
-
-### 1.3 Request & Verify Login OTP (Existing Users)
-```graphql
-mutation RequestLoginOtp($input: RequestLoginOtpInput!) {
-  requestLoginOtp(input: $input) {
-    success
-    message
-    otpId
-    purpose
-    expiresAt
-    resendAvailableAt
-  }
-}
-```
-```graphql
-mutation VerifyLoginOtp($input: VerifyLoginOtpInput!) {
-  verifyLoginOtp(input: $input) {
-    tokenType
-    accessToken
-    refreshToken
-    user {
-      id
-      phoneNumber
-      lastLoginAt
-    }
-  }
-}
-```
-**Variables:**
-```json
-{
-  "input": {
-    "phoneCountryCode": "+91",
-    "phoneNumber": "9876543210",
-    "otp": "123456"
+    "refreshToken": "<REFRESH_TOKEN>"
   }
 }
 ```
 
 ---
 
-## Step 2: User Account & Profile
+## Step 2: User Account, Profile & Admin Management
 
 ### 2.1 Get Current User (`me`)
 ```graphql
@@ -135,6 +189,7 @@ query Me {
     status
     lastLoginAt
     createdAt
+    updatedAt
     profile {
       displayName
       onboardingCompletedAt
@@ -144,6 +199,7 @@ query Me {
 ```
 
 ### 2.2 Create or Update Profile (`upsertMyProfile`)
+Valid `UserGender` values: `MALE`, `FEMALE`.
 ```graphql
 mutation UpsertMyProfile($input: UpsertUserProfileInput!) {
   upsertMyProfile(input: $input) {
@@ -156,9 +212,12 @@ mutation UpsertMyProfile($input: UpsertUserProfileInput!) {
     city
     state
     country
+    profileImageUrl
     preferredLanguage
     timezone
     onboardingCompletedAt
+    createdAt
+    updatedAt
   }
 }
 ```
@@ -175,7 +234,8 @@ mutation UpsertMyProfile($input: UpsertUserProfileInput!) {
     "state": "Maharashtra",
     "country": "India",
     "preferredLanguage": "en",
-    "timezone": "Asia/Kolkata"
+    "timezone": "Asia/Kolkata",
+    "markOnboardingCompleted": true
   }
 }
 ```
@@ -188,7 +248,14 @@ query MyProfile {
     firstName
     lastName
     displayName
+    dateOfBirth
     gender
+    city
+    state
+    country
+    profileImageUrl
+    preferredLanguage
+    timezone
     onboardingCompletedAt
   }
 }
@@ -199,6 +266,80 @@ mutation CompleteOnboarding {
     userId
     onboardingCompletedAt
   }
+}
+```
+
+### 2.4 Admin & Dietitian: Users & Roles Management
+- `users`, `user`: **`DIETITIAN` or `ADMIN`**
+- `roles`, `assignUserRole`, `revokeUserRole`, `updateUserStatus`, `deleteUser`: **`ADMIN` only**
+Valid `AccountStatus` values: `ACTIVE`, `INACTIVE`, `SUSPENDED`, `DELETED`.
+```graphql
+query Users($limit: Int! = 20, $offset: Int! = 0) {
+  users(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      phoneCountryCode
+      phoneNumber
+      status
+      createdAt
+    }
+  }
+}
+```
+```graphql
+query User($id: ID!) {
+  user(id: $id) {
+    id
+    phoneCountryCode
+    phoneNumber
+    status
+    profile {
+      displayName
+    }
+  }
+}
+```
+```graphql
+query Roles {
+  roles {
+    id
+    code
+    name
+  }
+}
+```
+```graphql
+mutation AssignUserRole($input: UserRoleInput!) {
+  assignUserRole(input: $input)
+}
+```
+```graphql
+mutation RevokeUserRole($input: UserRoleInput!) {
+  revokeUserRole(input: $input)
+}
+```
+**Variables (`UserRoleInput`):**
+```json
+{
+  "input": {
+    "userId": "<USER_UUID>",
+    "roleId": 1
+  }
+}
+```
+```graphql
+mutation UpdateUserStatus($input: UpdateUserStatusInput!) {
+  updateUserStatus(input: $input) {
+    id
+    status
+  }
+}
+```
+```graphql
+mutation DeleteUser($id: ID!) {
+  deleteUser(id: $id)
 }
 ```
 
@@ -232,7 +373,7 @@ mutation GrantConsent($input: GrantConsentInput!) {
 }
 ```
 
-### 3.2 List My Consents (`myConsents`)
+### 3.2 List My Consents (`myConsents`) & Withdraw Consent (`withdrawConsent`)
 ```graphql
 query MyConsents($limit: Int! = 20, $offset: Int! = 0) {
   myConsents(limit: $limit, offset: $offset) {
@@ -249,8 +390,6 @@ query MyConsents($limit: Int! = 20, $offset: Int! = 0) {
   }
 }
 ```
-
-### 3.3 Withdraw Consent (`withdrawConsent`)
 ```graphql
 mutation WithdrawConsent($id: ID!) {
   withdrawConsent(id: $id) {
@@ -260,14 +399,8 @@ mutation WithdrawConsent($id: ID!) {
   }
 }
 ```
-**Variables:**
-```json
-{
-  "id": "<CONSENT_UUID>"
-}
-```
 
-### 3.4 Admin: List Consents for a User (`userConsents` — Admin only)
+### 3.3 Dietitian / Admin: List Consents for a User (`userConsents`)
 ```graphql
 query UserConsents($userId: ID!, $limit: Int! = 20, $offset: Int! = 0) {
   userConsents(userId: $userId, limit: $limit, offset: $offset) {
@@ -282,14 +415,6 @@ query UserConsents($userId: ID!, $limit: Int! = 20, $offset: Int! = 0) {
       withdrawnAt
     }
   }
-}
-```
-**Variables:**
-```json
-{
-  "userId": "<USER_UUID>",
-  "limit": 20,
-  "offset": 0
 }
 ```
 
@@ -330,7 +455,7 @@ mutation RegisterDevice($input: RegisterDeviceInput!) {
 }
 ```
 
-### 4.2 List My Devices (`myDevices`) & Get Single Device (`myDevice`)
+### 4.2 List & Get Devices (`myDevices`, `myDevice`)
 ```graphql
 query MyDevices($limit: Int! = 20, $offset: Int! = 0) {
   myDevices(limit: $limit, offset: $offset) {
@@ -393,13 +518,14 @@ mutation RevokeDevice($id: ID!) {
 ## Step 5: Measurements (Catalog & User Readings)
 
 ### 5.1 List Measurement Sources (`measurementSources`)
+Valid `MeasurementSource` values: `USER`, `DIETITIAN`, `DEVICE`, `IMPORTED`, `AI_ESTIMATE`.
 ```graphql
 query MeasurementSources {
   measurementSources
 }
 ```
 
-### 5.2 Admin: Create & Manage Measurement Types (`ADMIN` only)
+### 5.2 Admin: Create, Update & Deactivate Measurement Types
 ```graphql
 mutation CreateMeasurementType($input: CreateMeasurementTypeInput!) {
   createMeasurementType(input: $input) {
@@ -426,8 +552,21 @@ mutation CreateMeasurementType($input: CreateMeasurementTypeInput!) {
   }
 }
 ```
-- Update: `updateMeasurementType(id: Int!, input: UpdateMeasurementTypeInput!)`
-- Deactivate: `deleteMeasurementType(id: Int!)`
+```graphql
+mutation UpdateMeasurementType($id: Int!, $input: UpdateMeasurementTypeInput!) {
+  updateMeasurementType(id: $id, input: $input) {
+    id
+    name
+    defaultUnit
+    isActive
+  }
+}
+```
+```graphql
+mutation DeleteMeasurementType($id: Int!) {
+  deleteMeasurementType(id: $id)
+}
+```
 
 ### 5.3 Browse Measurement Types (`measurementTypes`, `measurementType`)
 ```graphql
@@ -475,7 +614,7 @@ mutation CreateUserMeasurement($input: CreateUserMeasurementInput!) {
   }
 }
 ```
-**Variables** *(Note: non-admin users must use `source: "USER"`)*:
+**Variables** *(`USER` must use `source: "USER"`; `DIETITIAN` may use `USER` or `DIETITIAN`; `ADMIN` may use any source)*:
 ```json
 {
   "input": {
@@ -538,7 +677,7 @@ mutation DeleteUserMeasurement($id: ID!) {
 
 ## Step 6: Health Conditions (Catalog & User Conditions)
 
-### 6.1 Admin: Create & Manage Health Conditions Catalog (`ADMIN` only)
+### 6.1 Admin: Create, Update & Delete Health Conditions
 ```graphql
 mutation CreateHealthCondition($input: CreateHealthConditionInput!) {
   createHealthCondition(input: $input) {
@@ -562,8 +701,23 @@ mutation CreateHealthCondition($input: CreateHealthConditionInput!) {
   }
 }
 ```
-- Update: `updateHealthCondition(input: UpdateHealthConditionInput!)`
-- Delete/Deactivate: `deleteHealthCondition(id: ID!)`
+```graphql
+mutation UpdateHealthCondition($input: UpdateHealthConditionInput!) {
+  updateHealthCondition(input: $input) {
+    id
+    name
+    isActive
+  }
+}
+```
+```graphql
+mutation DeleteHealthCondition($id: ID!) {
+  deleteHealthCondition(id: $id) {
+    id
+    isActive
+  }
+}
+```
 
 ### 6.2 Browse Health Conditions (`healthConditions`, `healthCondition`)
 ```graphql
@@ -664,5 +818,522 @@ mutation RemoveUserHealthCondition($id: ID!) {
 
 ---
 
-## Note on Unregistered / In-Progress Modules
-- `src/modules/diet-preferences/` (`myDietPreferences`, `setDietPreference`, `deactivateDietPreference`) and `src/modules/assessment-questions/` exist in `src/modules/`, but are **not yet imported** into [src/app.module.ts](file:///d:/graphql/Sattva-graphql-backend/src/app.module.ts#L112-L119) or exposed in [src/schema.gql](file:///d:/graphql/Sattva-graphql-backend/src/schema.gql), so they are not yet callable at `/graphql`.
+## Step 7: Diet Preferences
+
+Valid `DietType` values: `VEGETARIAN`, `EGGETARIAN`, `NON_VEGETARIAN`, `VEGAN`, `PESCATARIAN`, `JAIN`, `FLEXITARIAN`, `OTHER`.
+
+### 7.1 Set / Update Diet Preference (`setDietPreference`)
+```graphql
+mutation SetDietPreference($input: SetDietPreferenceInput!) {
+  setDietPreference(input: $input) {
+    id
+    userId
+    dietType
+    otherDescription
+    notes
+    isActive
+    createdAt
+    updatedAt
+  }
+}
+```
+**Variables:**
+```json
+{
+  "input": {
+    "dietType": "VEGETARIAN",
+    "notes": "No onion/garlic on Mondays"
+  }
+}
+```
+
+### 7.2 List & Deactivate Diet Preferences
+```graphql
+query MyDietPreferences($limit: Int! = 20, $offset: Int! = 0) {
+  myDietPreferences(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      dietType
+      otherDescription
+      notes
+      isActive
+    }
+  }
+}
+```
+```graphql
+mutation DeactivateDietPreference($id: ID!) {
+  deactivateDietPreference(id: $id) {
+    id
+    isActive
+  }
+}
+```
+
+---
+
+## Step 8: Food Preferences (Allergies & Restrictions)
+
+Valid `FoodPreferenceCategory` values: `ALLERGY`, `INTOLERANCE`, `CULTURAL_RESTRICTION`, `MEDICAL_RESTRICTION`.
+
+### 8.1 Add, List, Update & Remove Food Preferences
+```graphql
+mutation AddFoodPreference($input: AddFoodPreferenceInput!) {
+  addFoodPreference(input: $input) {
+    id
+    userId
+    category
+    value
+    normalizedValue
+    severity
+    notes
+    isActive
+  }
+}
+```
+**Variables:**
+```json
+{
+  "input": {
+    "category": "ALLERGY",
+    "value": "Peanuts",
+    "severity": "high",
+    "notes": "Avoid all peanut products"
+  }
+}
+```
+```graphql
+query MyFoodPreferences($limit: Int! = 20, $offset: Int! = 0) {
+  myFoodPreferences(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      category
+      value
+      severity
+      notes
+      isActive
+    }
+  }
+}
+```
+```graphql
+mutation UpdateFoodPreference($input: UpdateFoodPreferenceInput!) {
+  updateFoodPreference(input: $input) {
+    id
+    severity
+    notes
+    updatedAt
+  }
+}
+```
+```graphql
+mutation RemoveFoodPreference($id: ID!) {
+  removeFoodPreference(id: $id) {
+    id
+    isActive
+  }
+}
+```
+
+---
+
+## Step 9: Foods Catalog
+
+### 9.1 Dietitian / Admin: Create, Update & Delete Foods
+```graphql
+mutation CreateFood($input: CreateFoodInput!) {
+  createFood(input: $input) {
+    id
+    foodCode
+    name
+    category
+    caloriesKcal
+    proteinG
+    carbohydratesG
+    fatG
+    fiberG
+    nutritionBasisG
+    isActive
+  }
+}
+```
+**Variables:**
+```json
+{
+  "input": {
+    "foodCode": "oats_rolled",
+    "name": "Rolled Oats",
+    "category": "grains",
+    "caloriesKcal": 389,
+    "proteinG": 16.9,
+    "carbohydratesG": 66.3,
+    "fatG": 6.9,
+    "fiberG": 10.6,
+    "nutritionBasisG": 100
+  }
+}
+```
+```graphql
+mutation UpdateFood($input: UpdateFoodInput!) {
+  updateFood(input: $input) {
+    id
+    name
+    caloriesKcal
+    isActive
+  }
+}
+```
+```graphql
+mutation DeleteFood($id: ID!) {
+  deleteFood(id: $id) {
+    id
+    isActive
+  }
+}
+```
+
+### 9.2 Browse Foods (`foods`, `food`)
+```graphql
+query Foods($limit: Int! = 20, $offset: Int! = 0) {
+  foods(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      foodCode
+      name
+      category
+      caloriesKcal
+      proteinG
+      carbohydratesG
+      fatG
+      fiberG
+      nutritionBasisG
+    }
+  }
+}
+```
+```graphql
+query Food($id: ID!) {
+  food(id: $id) {
+    id
+    foodCode
+    name
+    description
+    caloriesKcal
+  }
+}
+```
+
+---
+
+## Step 10: User Food Likes & Dislikes
+
+Valid `FoodPreferenceType` values: `LIKE`, `DISLIKE`.
+
+```graphql
+mutation SetFoodLikeDislike($input: SetFoodLikeDislikeInput!) {
+  setFoodLikeDislike(input: $input) {
+    id
+    userId
+    foodId
+    preferenceType
+    notes
+    createdAt
+    updatedAt
+  }
+}
+```
+**Variables:**
+```json
+{
+  "input": {
+    "foodId": "<FOOD_UUID>",
+    "preferenceType": "LIKE",
+    "notes": "Great for breakfast"
+  }
+}
+```
+```graphql
+query MyFoodLikesDislikes($limit: Int! = 20, $offset: Int! = 0) {
+  myFoodLikesDislikes(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      foodId
+      preferenceType
+      notes
+    }
+  }
+}
+```
+```graphql
+mutation RemoveFoodLikeDislike($id: ID!) {
+  removeFoodLikeDislike(id: $id)
+}
+```
+
+---
+
+## Step 11: Assessment Questions & Options
+
+### 11.1 Dietitian / Admin: Manage & Browse Assessment Questions
+```graphql
+mutation CreateAssessmentQuestion($input: CreateAssessmentQuestionInput!) {
+  createAssessmentQuestion(input: $input) {
+    id
+    questionKey
+    questionText
+    questionType
+    category
+    isRequired
+    isActive
+  }
+}
+```
+**Variables:**
+```json
+{
+  "input": {
+    "questionKey": "daily_water_liters",
+    "questionText": "How many liters of water do you drink daily?",
+    "questionType": "number",
+    "category": "hydration",
+    "isRequired": true
+  }
+}
+```
+- Update: `updateAssessmentQuestion(input: UpdateAssessmentQuestionInput!)`
+- Delete/Deactivate: `deleteAssessmentQuestion(id: ID!)`
+
+```graphql
+query AssessmentQuestions($limit: Int! = 20, $offset: Int! = 0) {
+  assessmentQuestions(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      questionKey
+      questionText
+      questionType
+      category
+      options {
+        id
+        optionKey
+        optionLabel
+        displayOrder
+      }
+    }
+  }
+}
+```
+```graphql
+query AssessmentQuestion($id: ID!) {
+  assessmentQuestion(id: $id) {
+    id
+    questionKey
+    questionText
+    options {
+      id
+      optionKey
+      optionLabel
+    }
+  }
+}
+```
+
+### 11.2 Manage Question Options
+```graphql
+mutation CreateAssessmentQuestionOption($input: CreateAssessmentQuestionOptionInput!) {
+  createAssessmentQuestionOption(input: $input) {
+    id
+    questionId
+    optionKey
+    optionLabel
+    displayOrder
+    isActive
+  }
+}
+```
+- Update: `updateAssessmentQuestionOption(input: UpdateAssessmentQuestionOptionInput!)`
+- Delete: `deleteAssessmentQuestionOption(id: ID!)`
+
+---
+
+## Step 12: Assessment Templates & Template Questions
+
+### 12.1 Dietitian / Admin: Manage & Browse Assessment Templates
+```graphql
+mutation CreateAssessmentTemplate($input: CreateAssessmentTemplateInput!) {
+  createAssessmentTemplate(input: $input) {
+    id
+    code
+    name
+    description
+    version
+    status
+  }
+}
+```
+- Update: `updateAssessmentTemplate(input: UpdateAssessmentTemplateInput!)`
+
+```graphql
+query AssessmentTemplates($limit: Int! = 20, $offset: Int! = 0) {
+  assessmentTemplates(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      code
+      name
+      version
+      status
+    }
+  }
+}
+```
+```graphql
+query AssessmentTemplate($id: ID!) {
+  assessmentTemplate(id: $id) {
+    id
+    code
+    name
+    status
+    questions {
+      id
+      displayOrder
+      sectionKey
+      question {
+        id
+        questionKey
+        questionText
+      }
+    }
+  }
+}
+```
+
+### 12.2 Link Questions to a Template
+```graphql
+mutation AddTemplateQuestion($input: AddTemplateQuestionInput!) {
+  addTemplateQuestion(input: $input) {
+    id
+    templateId
+    questionId
+    displayOrder
+    isRequired
+    sectionKey
+  }
+}
+```
+- Update: `updateTemplateQuestion(input: UpdateTemplateQuestionInput!)`
+- Remove: `removeTemplateQuestion(id: ID!)`
+
+---
+
+## Step 13: User Assessments
+
+### 13.1 Start, Answer & Complete an Assessment
+```graphql
+mutation StartAssessment($input: StartAssessmentInput!) {
+  startAssessment(input: $input) {
+    id
+    userId
+    templateId
+    status
+    startedAt
+  }
+}
+```
+**Variables:**
+```json
+{
+  "input": {
+    "templateId": "<TEMPLATE_UUID>"
+  }
+}
+```
+```graphql
+mutation SaveAssessmentAnswers($input: SaveAssessmentAnswersInput!) {
+  saveAssessmentAnswers(input: $input) {
+    id
+    status
+    answers {
+      id
+      questionId
+      answerText
+      answerNumber
+      answerBoolean
+      answerDate
+      answerJson
+    }
+  }
+}
+```
+**Variables:**
+```json
+{
+  "input": {
+    "assessmentId": "<USER_ASSESSMENT_UUID>",
+    "answers": [
+      {
+        "questionId": "<QUESTION_UUID>",
+        "answerNumber": 2.5
+      }
+    ]
+  }
+}
+```
+```graphql
+mutation CompleteAssessment($id: ID!) {
+  completeAssessment(id: $id) {
+    id
+    status
+    completedAt
+  }
+}
+```
+
+### 13.2 List & View My Assessments
+```graphql
+query MyAssessments($limit: Int! = 20, $offset: Int! = 0) {
+  myAssessments(limit: $limit, offset: $offset) {
+    total
+    hasMore
+    items {
+      id
+      templateId
+      status
+      startedAt
+      completedAt
+      template {
+        code
+        name
+      }
+    }
+  }
+}
+```
+```graphql
+query MyAssessment($id: ID!) {
+  myAssessment(id: $id) {
+    id
+    status
+    startedAt
+    completedAt
+    answers {
+      questionId
+      answerText
+      answerNumber
+      answerBoolean
+      answerDate
+      answerJson
+    }
+  }
+}
+```

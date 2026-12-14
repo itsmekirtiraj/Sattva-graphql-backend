@@ -12,6 +12,7 @@ import { DataloadersModule } from "./common/dataloaders/dataloaders.module";
 import { DataloadersService } from "./common/dataloaders/dataloaders.service";
 import { GraphQLExceptionFilter } from "./common/filters/graphql-exception.filter";
 import { GqlAuthGuard } from "./common/guards/gql-auth.guard";
+import { RolesGuard } from "./common/guards/roles.guard";
 import { LoggingInterceptor } from "./common/interceptors/logging.interceptor";
 import { AppConfig, appConfig } from "./config/app.config";
 import { validateEnv } from "./config/env.validation";
@@ -136,6 +137,10 @@ import { UserAssessmentsModule } from './modules/user-assessments/user-assessmen
     {
       provide: APP_GUARD,
       useClass: GqlAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
     },
     {
       provide: APP_FILTER,

@@ -56,7 +56,7 @@ export class FoodsResolver {
         return this.foodsService.food(user.id, id);
     }
 
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     @Mutation(() => Food)
     async createFood(
         @CurrentUser() user: AuthenticatedUser,
@@ -65,7 +65,7 @@ export class FoodsResolver {
         return this.foodsService.createFood(user.id, input);
     }
 
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     @Mutation(() => Food)
     async updateFood(
         @CurrentUser() user: AuthenticatedUser,
@@ -74,7 +74,7 @@ export class FoodsResolver {
         return this.foodsService.updateFood(user.id, input);
     }
 
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     @Mutation(() => Food)
     async deleteFood(
         @CurrentUser() user: AuthenticatedUser,

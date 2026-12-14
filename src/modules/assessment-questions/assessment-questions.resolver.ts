@@ -47,7 +47,6 @@ export class AssessmentQuestionsResolver {
 
     // API 1: List assessment questions
     @Query(() => PaginatedAssessmentQuestions)
-    @Roles(UserRole.ADMIN)
     assessmentQuestions(
         @CurrentUser() user: AuthenticatedUser,
         @Args() pagination: PaginationArgs,
@@ -61,7 +60,6 @@ export class AssessmentQuestionsResolver {
 
     // API 2: Get a single assessment question
     @Query(() => AssessmentQuestion)
-    @Roles(UserRole.ADMIN)
     assessmentQuestion(
         @CurrentUser() user: AuthenticatedUser,
         @Args('id', { type: () => ID }, ParseUUIDPipe)
@@ -75,7 +73,7 @@ export class AssessmentQuestionsResolver {
 
     // API 3: Create an assessment question
     @Mutation(() => AssessmentQuestion)
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     createAssessmentQuestion(
         @CurrentUser() user: AuthenticatedUser,
         @Args('input') input: CreateAssessmentQuestionInput,
@@ -88,7 +86,7 @@ export class AssessmentQuestionsResolver {
 
     // API 4: Update an assessment question
     @Mutation(() => AssessmentQuestion)
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     updateAssessmentQuestion(
         @CurrentUser() user: AuthenticatedUser,
         @Args('input') input: UpdateAssessmentQuestionInput,
@@ -101,7 +99,7 @@ export class AssessmentQuestionsResolver {
 
     // API 5: Deactivate an assessment question
     @Mutation(() => AssessmentQuestion)
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     deleteAssessmentQuestion(
         @CurrentUser() user: AuthenticatedUser,
         @Args('id', { type: () => ID }, ParseUUIDPipe)
@@ -115,7 +113,7 @@ export class AssessmentQuestionsResolver {
 
     // API 6: Create an assessment question option
     @Mutation(() => AssessmentQuestionOption)
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     createAssessmentQuestionOption(
         @CurrentUser() user: AuthenticatedUser,
         @Args('input') input: CreateAssessmentQuestionOptionInput,
@@ -128,7 +126,7 @@ export class AssessmentQuestionsResolver {
 
     // API 7: Update an assessment question option
     @Mutation(() => AssessmentQuestionOption)
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     updateAssessmentQuestionOption(
         @CurrentUser() user: AuthenticatedUser,
         @Args('input') input: UpdateAssessmentQuestionOptionInput,
@@ -141,7 +139,7 @@ export class AssessmentQuestionsResolver {
 
     // API 8: Deactivate an assessment question option
     @Mutation(() => AssessmentQuestionOption)
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     deleteAssessmentQuestionOption(
         @CurrentUser() user: AuthenticatedUser,
         @Args('id', { type: () => ID }, ParseUUIDPipe)

@@ -311,6 +311,9 @@ type Mutation {
   """Soft-delete a measurement owned by the authenticated user"""
   deleteUserMeasurement(id: ID!): Boolean!
   grantConsent(input: GrantConsentInput!): UserConsent!
+
+  """Issue new access and refresh tokens using a valid refresh token"""
+  refreshToken(input: RefreshTokenInput!): AuthPayload!
   registerDevice(input: RegisterDeviceInput!): UserDevice!
   removeFoodLikeDislike(id: ID!): Boolean!
   removeFoodPreference(id: ID!): UserFoodPreference!
@@ -598,6 +601,12 @@ type Query {
     """Number of items to skip"""
     offset: Int! = 0
   ): PaginatedUsers!
+}
+
+"""Input for refreshing an expired access token"""
+input RefreshTokenInput {
+  """Valid refresh JWT token"""
+  refreshToken: String!
 }
 
 input RegisterDeviceInput {

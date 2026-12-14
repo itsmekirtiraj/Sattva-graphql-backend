@@ -59,7 +59,7 @@ export class UsersResolver {
   }
 
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
   @Query(() => PaginatedUsers, {
     description: 'Get a paginated list of registered users',
   })
@@ -81,7 +81,7 @@ export class UsersResolver {
   }
 
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
   @Query(() => User, {
     description: 'Get a registered user by ID',
   })

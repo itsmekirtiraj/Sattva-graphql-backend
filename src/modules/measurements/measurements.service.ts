@@ -170,7 +170,14 @@ export class MeasurementsService {
     await this.ensureActiveActor(actor);
 
     const source = input.source ?? MeasurementSource.USER;
-    if (source !== MeasurementSource.USER && actor.role !== UserRole.ADMIN) {
+    const isDietitianSource =
+      source === MeasurementSource.DIETITIAN &&
+      actor.role === UserRole.DIETITIAN;
+    if (
+      source !== MeasurementSource.USER &&
+      !isDietitianSource &&
+      actor.role !== UserRole.ADMIN
+    ) {
       throw new ForbiddenException("Source requires privileged ingestion");
     }
 

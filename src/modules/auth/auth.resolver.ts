@@ -7,6 +7,7 @@ import {
 import { Public } from '../../common/decorators/public.decorator';
 import { AuthService } from './auth.service';
 import { AuthPayload } from './dto/auth-payload.type';
+import { RefreshTokenInput } from './dto/refresh-token.input';
 import { RequestLoginOtpInput } from './dto/request-login-otp.input';
 import { RequestOtpResponse } from './dto/request-otp.response';
 import { RequestRegistrationOtpInput } from './dto/request-registration-otp.input';
@@ -65,6 +66,17 @@ export class AuthResolver {
     @Args('input') input: VerifyLoginOtpInput,
   ): Promise<AuthPayload> {
     return this.authService.verifyLoginOtp(input);
+  }
+
+  @Public()
+  @Mutation(() => AuthPayload, {
+    description:
+      'Issue new access and refresh tokens using a valid refresh token',
+  })
+  async refreshToken(
+    @Args('input') input: RefreshTokenInput,
+  ): Promise<AuthPayload> {
+    return this.authService.refreshToken(input);
   }
 
   @Mutation(() => RequestOtpResponse, {

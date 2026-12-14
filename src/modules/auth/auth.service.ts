@@ -24,6 +24,7 @@ import { User } from '../users/entities/user.entity';
 import { AccountStatus } from '../users/enums/account-status.enum';
 import { UsersService } from '../users/users.service';
 import { AuthPayload } from './dto/auth-payload.type';
+import { RefreshTokenInput } from './dto/refresh-token.input';
 import { RequestPhoneChangeOtpInput } from './dto/request-phone-change-otp.input';
 import { VerifyPhoneChangeOtpInput } from './dto/verify-phone-change-otp.input';
 import { RequestLoginOtpInput } from './dto/request-login-otp.input';
@@ -189,11 +190,40 @@ export class AuthService {
     });
 
     const roleCodes = await this.usersService.getUserRoleCodes(loggedInUser.id);
-    const primaryRole = roleCodes.includes(UserRole.ADMIN)
-      ? UserRole.ADMIN
-      : UserRole.USER;
+    return this.issueTokens(loggedInUser, this.resolvePrimaryRole(roleCodes));
+  }
 
-    return this.issueTokens(loggedInUser, primaryRole);
+  async refreshToken(input: RefreshTokenInput): Promise<AuthPayload> {
+    const cfg = this.configService.getOrThrow<AppConfig>('app');
+
+    let payload: { id?: string; type?: string };
+    try {
+      payload = await this.jwtService.verifyAsync<{
+        id?: string;
+        type?: string;
+      }>(input.refreshToken, {
+        secret: cfg.jwtRefreshSecret,
+      });
+    } catch {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+
+    if (payload.type !== 'refresh' || !payload.id) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    const user = await this.usersService.findById(payload.id).catch(() => {
+      throw new UnauthorizedException('User not found');
+    });
+
+    if (user.status !== AccountStatus.ACTIVE) {
+      throw new ForbiddenException(
+        `Account is ${user.status} and cannot refresh tokens`,
+      );
+    }
+
+    const roleCodes = await this.usersService.getUserRoleCodes(user.id);
+    return this.issueTokens(user, this.resolvePrimaryRole(roleCodes));
   }
 
   async requestPhoneChangeOtp(
@@ -292,7 +322,7 @@ export class AuthService {
     });
     if (!result.user) throw new UnauthorizedException(result.error);
     const roles = await this.usersService.getUserRoleCodes(result.user.id);
-    return this.issueTokens(result.user, roles.includes(UserRole.ADMIN) ? UserRole.ADMIN : UserRole.USER);
+    return this.issueTokens(result.user, this.resolvePrimaryRole(roles));
   }
 
   private async createAndSendOtp(
@@ -440,6 +470,16 @@ export class AuthService {
     }
 
     return otpRecord;
+  }
+
+  private resolvePrimaryRole(roleCodes: string[]): UserRole {
+    if (roleCodes.includes(UserRole.ADMIN)) {
+      return UserRole.ADMIN;
+    }
+    if (roleCodes.includes(UserRole.DIETITIAN)) {
+      return UserRole.DIETITIAN;
+    }
+    return UserRole.USER;
   }
 
   private async issueTokens(user: User, role: UserRole): Promise<AuthPayload> {

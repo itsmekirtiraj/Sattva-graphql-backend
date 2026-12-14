@@ -69,11 +69,14 @@ export class UsersService {
   }
 
   async findAll(
-    adminId: string,
+    actorId: string,
     limit: number,
     offset: number,
   ): Promise<[User[], number]> {
-    await this.ensureActiveAdmin(adminId);
+    await this.ensureActiveWithRoles(actorId, [
+      UserRole.ADMIN,
+      UserRole.DIETITIAN,
+    ]);
 
     return this.usersRepository.findAndCount({
       order: {
@@ -86,10 +89,13 @@ export class UsersService {
   }
 
   async findUser(
-    adminId: string,
+    actorId: string,
     userId: string,
   ): Promise<User> {
-    await this.ensureActiveAdmin(adminId);
+    await this.ensureActiveWithRoles(actorId, [
+      UserRole.ADMIN,
+      UserRole.DIETITIAN,
+    ]);
 
     return this.findById(userId);
   }
@@ -298,19 +304,27 @@ export class UsersService {
   private async ensureActiveAdmin(
     adminId: string,
   ): Promise<void> {
-    const user = await this.findById(adminId);
+    await this.ensureActiveWithRoles(adminId, [UserRole.ADMIN]);
+  }
+
+  private async ensureActiveWithRoles(
+    actorId: string,
+    allowedRoles: UserRole[],
+  ): Promise<void> {
+    const user = await this.findById(actorId);
 
     if (user.status !== AccountStatus.ACTIVE) {
       throw new ForbiddenException(
-        'Administrator account is not active',
+        'User account is not active',
       );
     }
 
-    const roles = await this.getUserRoleCodes(adminId);
+    const roles = await this.getUserRoleCodes(actorId);
+    const hasRole = allowedRoles.some((role) => roles.includes(role));
 
-    if (!roles.includes(UserRole.ADMIN)) {
+    if (!hasRole) {
       throw new ForbiddenException(
-        'Administrator permissions are required',
+        'Insufficient role permissions',
       );
     }
   }

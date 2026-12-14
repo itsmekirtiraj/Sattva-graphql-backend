@@ -44,7 +44,6 @@ export class AssessmentTemplatesResolver {
         private readonly assessmentTemplatesService: AssessmentTemplatesService,
     ) { }
 
-    @Roles(UserRole.ADMIN)
     @Query(() => PaginatedAssessmentTemplates)
     async assessmentTemplates(
         @CurrentUser() user: AuthenticatedUser,
@@ -57,7 +56,6 @@ export class AssessmentTemplatesResolver {
         );
     }
 
-    @Roles(UserRole.ADMIN)
     @Query(() => AssessmentTemplate)
     async assessmentTemplate(
         @CurrentUser() user: AuthenticatedUser,
@@ -70,7 +68,7 @@ export class AssessmentTemplatesResolver {
         );
     }
 
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     @Mutation(() => AssessmentTemplate)
     async createAssessmentTemplate(
         @CurrentUser() user: AuthenticatedUser,
@@ -82,7 +80,7 @@ export class AssessmentTemplatesResolver {
         );
     }
 
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     @Mutation(() => AssessmentTemplate)
     async updateAssessmentTemplate(
         @CurrentUser() user: AuthenticatedUser,
@@ -94,7 +92,7 @@ export class AssessmentTemplatesResolver {
         );
     }
 
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     @Mutation(() => AssessmentTemplateQuestion)
     async addTemplateQuestion(
         @CurrentUser() user: AuthenticatedUser,
@@ -106,7 +104,7 @@ export class AssessmentTemplatesResolver {
         );
     }
 
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     @Mutation(() => AssessmentTemplateQuestion)
     async updateTemplateQuestion(
         @CurrentUser() user: AuthenticatedUser,
@@ -118,7 +116,7 @@ export class AssessmentTemplatesResolver {
         );
     }
 
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     @Mutation(() => Boolean)
     async removeTemplateQuestion(
         @CurrentUser() user: AuthenticatedUser,

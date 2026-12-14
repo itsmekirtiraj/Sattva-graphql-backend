@@ -38,7 +38,7 @@ export class ConsentsResolver {
         return this.consentsService.myConsents(user.id, pagination);
     }
 
-    @Roles(UserRole.ADMIN)
+    @Roles(UserRole.ADMIN, UserRole.DIETITIAN)
     @Query(() => PaginatedUserConsents)
     userConsents(
         @Args('userId', { type: () => ID }, ParseUUIDPipe)
